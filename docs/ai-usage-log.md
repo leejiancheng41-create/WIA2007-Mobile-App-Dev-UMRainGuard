@@ -47,3 +47,12 @@ Entries are recorded chronologically. Each entry details **(a)** the AI tool use
 
 ---
 
+### AI-2026-11-18-02 — Root README development guide refinement
+* **Date:** 2026-11-18 | **Author:** BudiBytes team | **Commit:** `docs: explain how to use docs/ while developing`
+* **Tool:** DeepSeek Harness (`dsh`), `deepseek-flash` (web interface)
+* **Specific Prompt(s):**
+  1. *"Help refine the root README structure and wording so teammates know how to navigate `docs/` during development."*
+* **How Output Was Utilized, Tested & Modified:** Used the suggested section outline for `README.md`. Manually edited credentials, paths, and tone for the team, and corrected an inaccurate count in `docs/database-layer.md` (10 Activities + 2 shared files rather than 12 Activities). Verified relative links and Markdown tables via script and docs lint; no source code changed.
+
+---
+

@@ -56,3 +56,12 @@ Entries are recorded chronologically. Each entry details **(a)** the AI tool use
 
 ---
 
+### AI-2026-11-19-01 — CI workflow debugging and API-27 theme inheritance fix
+* **Date:** 2026-11-19 | **Author:** BudiBytes team | **Commit:** `fix: unblock the CI gate and restore API-27 theme inheritance`
+* **Tool:** DeepSeek Harness (`dsh`), `deepseek-flash` (web interface)
+* **Specific Prompt(s):**
+  1. *"Explain why our GitHub Actions Android CI job is failing on SDK setup and theme resources, and suggest the minimal fix for API-27 theme inheritance."*
+* **How Output Was Utilized, Tested & Modified:** Used the diagnostic explanation to update `setup-android@v4` and `platforms;android-37.0` in the workflow file, and restored `AppTheme.Base` inheritance in `values-v27`. Manually reviewed and adjusted CSV quoting in QA docs; declined a suggestion to migrate the whole app to Material3 to avoid regressions. Verified via GitHub Actions run `44547494014` (green in 3m19s: lint, JVM tests, debug APK). Theme change not yet verified on an API-27/37 emulator.
+
+---
+

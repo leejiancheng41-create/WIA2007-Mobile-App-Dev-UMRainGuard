@@ -73,3 +73,12 @@ Entries are recorded chronologically. Each entry details **(a)** the AI tool use
 
 ---
 
+### AI-2026-12-06-01 — Room `@Upsert` syntax and unexpired alert DAO queries
+* **Date:** 2026-12-06 | **Author:** `leejiancheng41-create` | **Commit:** `feat(alerts): add unexpired alert DAO queries and demo alert seed`
+* **Tool:** DeepSeek Harness (`dsh`), `gemini-4-neon` (web interface)
+* **Specific Prompt(s):**
+  1. *"Compare `@Insert(onConflict = REPLACE)` vs `@Upsert` in Room for our `AlertDao`, and review our SQL query for fetching active unexpired alerts by timestamp."*
+* **How Output Was Utilized, Tested & Modified:** Adopted the `@Upsert` recommendation to avoid unintended row replacement side effects and refined the `WHERE isActive = 1 AND expiresAt > :now` SQL syntax for `observeActiveUnexpired(long)` and `getActiveUnexpired(long)`. Manually wrote the three campus demo seeds and updated `DB-01`. Verified via `:app:compileDebugJavaWithJavac` and `:app:lintDebug` (JDK 25).
+
+---
+

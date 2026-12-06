@@ -100,3 +100,12 @@ Entries are recorded chronologically. Each entry details **(a)** the AI tool use
 
 ---
 
+### AI-2026-12-06-04 — Refine alert preference persistence and risk overview mapping
+* **Date:** 2026-12-06 | **Author:** `leejiancheng41-create` | **Commit:** `feat(alerts): implement notification preferences and sample risk overview`
+* **Tool:** DeepSeek Harness (`dsh`), `gemini-4-neon` (web interface)
+* **Specific Prompt(s):**
+  1. *"Suggest a clean way to serialize subscribed campus zones in `SharedPreferences` without external JSON libraries, and review our `getRiskOverview` data mapping."*
+* **How Output Was Utilized, Tested & Modified:** Used a `StringSet` defensive-copy snippet for `getPreferences`/`savePreferences` to avoid the Android `SharedPreferences.getStringSet()` mutation pitfall. Manually authored the campus hotspot risk items and updated `DB-01`. Verified via `:app:compileDebugJavaWithJavac` and `:app:lintDebug`.
+
+---
+

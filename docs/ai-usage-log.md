@@ -91,3 +91,12 @@ Entries are recorded chronologically. Each entry details **(a)** the AI tool use
 
 ---
 
+### AI-2026-12-06-03 — Review admin alert validation edge cases
+* **Date:** 2026-12-06 | **Author:** `leejiancheng41-create` | **Commit:** `feat(alerts): implement admin alert creation and deactivation`
+* **Tool:** DeepSeek Harness (`dsh`), `gemini-4-neon` (web interface)
+* **Specific Prompt(s):**
+  1. *"Review our validation checks for `createAlert` and `deactivateAlert` (admin role, non-empty title/message, future expiry, `CampusZones.ALL`) for any missed edge cases."*
+* **How Output Was Utilized, Tested & Modified:** Incorporated suggested null/blank-string guards and boundary checks on `expiresAt <= now` into our existing stubs, while keeping our custom `Result<T>` error mapping and `UserRole` enforcement unchanged. Verified via `:app:compileDebugJavaWithJavac` and `:app:lintDebug`.
+
+---
+

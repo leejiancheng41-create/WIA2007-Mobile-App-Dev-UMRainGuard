@@ -65,3 +65,11 @@ Entries are recorded chronologically. Each entry details **(a)** the AI tool use
 
 ---
 
+### AI-2026-12-06-00 — Module 5 alert architecture and skeleton (No AI used)
+* **Date:** 2026-12-06 | **Author:** `leejiancheng41-create` | **Commit:** `feat(alert) : implementation of the functions`
+* **Tool:** None (human-authored)
+* **Specific Prompt(s):** None.
+* **How Output Was Utilized, Tested & Modified:** Entirely human-authored. Designed the six-class Module 5 package layout, dependency-injection constructors, `Result<T>` error wrapper, configuration enums, and method stubs. Verified compilation as part of the Module 5 build.
+
+---
+

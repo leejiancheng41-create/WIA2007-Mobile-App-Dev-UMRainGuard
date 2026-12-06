@@ -82,3 +82,12 @@ Entries are recorded chronologically. Each entry details **(a)** the AI tool use
 
 ---
 
+### AI-2026-12-06-02 — Refine `MediatorLiveData` and pure-Java alert filtering helpers
+* **Date:** 2026-12-06 | **Author:** `leejiancheng41-create` | **Commit:** `feat(alerts): implement active alert filtering and alert details lookup`
+* **Tool:** DeepSeek Harness (`dsh`), `gemini-4-neon` (web interface)
+* **Specific Prompt(s):**
+  1. *"How can we structure `MediatorLiveData` over `AlertDao.observeActiveUnexpired` so the zone and preference filtering logic stays testable on a plain JVM?"*
+* **How Output Was Utilized, Tested & Modified:** Used the suggested separation pattern to extract pure-Java helpers (`isAlertExpired`, `matchesSubscribedZones`) inside the existing `AlertsRepository` stubs while keeping `MediatorLiveData` as a thin wrapper. Manually defined whole-campus empty-zone semantics and emergency-push override rules. Verified via `:app:compileDebugJavaWithJavac` and `:app:lintDebug`.
+
+---
+

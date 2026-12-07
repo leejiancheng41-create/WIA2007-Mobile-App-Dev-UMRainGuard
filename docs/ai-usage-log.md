@@ -118,3 +118,12 @@ Entries are recorded chronologically. Each entry details **(a)** the AI tool use
 
 ---
 
+### AI-2026-12-07-02 — Refine Module 5 XML layouts and UI helper formatting
+* **Date:** 2026-12-07 | **Author:** `leejiancheng41-create` | **Commit:** `feat(alerts): wire Module 5 UI for alerts, admin actions, preferences, and risk overview`
+* **Tool:** DeepSeek Harness (`dsh`), `gemini-4-neon` (web interface)
+* **Specific Prompt(s):**
+  1. *"Help clean up the XML constraints and spacing for our alert card, create-alert dialog, and hotspot card layouts so they match our existing Material card style."*
+* **How Output Was Utilized, Tested & Modified:** Applied the suggested XML layout refinements to the card and dialog layouts. Manually implemented all Activity wiring (`NotificationsActivity`, `RiskOverviewActivity`, `BaseActivity`, `UIUtils`), role-based button visibility, and `UI-01` documentation updates. Verified via `:app:compileDebugJavaWithJavac` and `:app:lintDebug`.
+
+---
+

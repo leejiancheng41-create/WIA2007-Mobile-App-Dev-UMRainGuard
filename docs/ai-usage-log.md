@@ -127,3 +127,12 @@ Entries are recorded chronologically. Each entry details **(a)** the AI tool use
 
 ---
 
+### AI-2026-12-07-03 — Module 5 JVM unit test scaffolding
+* **Date:** 2026-12-07 | **Author:** `leejiancheng41-create` | **Commit:** `test(alerts): add Module 5 unit tests and sync engineering docs`
+* **Tool:** DeepSeek Harness (`dsh`), `gemini-4-neon` (web interface)
+* **Specific Prompt(s):**
+  1. *"Suggest JUnit 4 test-case templates for expiry boundaries, zone matching, and admin validation in `AlertsRepository`."*
+* **How Output Was Utilized, Tested & Modified:** Used the JUnit 4 setup scaffolding to write 10 JVM unit tests, manually adjusting assertions and fixture timestamps to match `MS-01` acceptance criteria. Updated `DB-01` §9.3 open findings. Verified via `:app:compileDebugJavaWithJavac` and `:app:lintDebug`.
+
+---
+

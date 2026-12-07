@@ -109,3 +109,12 @@ Entries are recorded chronologically. Each entry details **(a)** the AI tool use
 
 ---
 
+### AI-2026-12-07-01 — Android 13 `POST_NOTIFICATIONS` permission guard and channel boilerplate
+* **Date:** 2026-12-07 | **Author:** `leejiancheng41-create` | **Commit:** `feat(alerts): implement emergency push notifications and AlertsViewModel wiring`
+* **Tool:** DeepSeek Harness (`dsh`), `gemini-4-neon` (web interface)
+* **Specific Prompt(s):**
+  1. *"Summarize the required manifest permission and API 33+ runtime guard for Android notification channels in Java, and check our `AlertsViewModel` executor wiring for leaks."*
+* **How Output Was Utilized, Tested & Modified:** Adapted the API 33 `POST_NOTIFICATIONS` permission-check boilerplate and channel registration into our notification helper. Manually wired `AlertsViewModel` onto the app's existing background `ExecutorService` and `LiveData` and enforced the emergency-only trigger policy (`shouldTriggerPush`). Verified via `:app:compileDebugJavaWithJavac` and `:app:lintDebug`; device notification delivery tracked for QA.
+
+---
+

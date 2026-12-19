@@ -65,6 +65,15 @@ Entries are recorded chronologically. Each entry details **(a)** the AI tool use
 
 ---
 
+### AI-2026-11-20-01 — Relocate `VerificationModuleTest` and fix enum mismatch
+* **Date:** 2026-11-20 | **Author:** BudiBytes team | **Commit:** `fix(test): relocate VerificationModuleTest to androidTest and fix enum reference`
+* **Tool:** Gemini in Android Studio, `Gemini 2.5 Pro`
+* **Specific Prompt(s):**
+  1. *"Explain the compilation errors in `VerificationModuleTest.java` when building the debug APK."*
+* **How Output Was Utilized, Tested & Modified:** Followed the debugging advice to move the instrumented test from `src/main` to `src/androidTest` and updated the outdated enum reference from `ReportCategory.CLOGGED` to `CLOGGED_DRAIN`. Verified by compiling and running the instrumented test suite on emulator `Pixel_9` (all passed).
+
+---
+
 ### AI-2026-12-06-00 — Module 5 alert architecture and skeleton (No AI used)
 * **Date:** 2026-12-06 | **Author:** `leejiancheng41-create` | **Commit:** `feat(alert) : implementation of the functions`
 * **Tool:** None (human-authored)

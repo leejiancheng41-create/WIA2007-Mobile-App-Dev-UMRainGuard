@@ -217,3 +217,12 @@ Entries are recorded chronologically. Each entry details **(a)** the AI tool use
 
 ---
 
+### AI-2026-12-22-15 — Refine rolling report-age filter and boundary test cases
+* **Date:** 2026-12-22 | **Author:** `ZIXIANG2025` | **Commit:** `Filter campus hazards by report age and record map and QA regression evidence`
+* **Tool:** OpenAI Codex desktop, `GPT-6` (desktop app)
+* **Specific Prompt(s):**
+  1. *"Suggest boundary test cases (exact cutoff, screen rotation, resume refresh) for a rolling time-window filter (`CampusMap.Window`) on public campus hazards."*
+* **How Output Was Utilized, Tested & Modified:** Implemented `CampusMap.Window`, the `filter(..., Window, now)` overload, recency spinner UI, and `onResume()` refresh manually, then used the suggested boundary cases to verify screen recreation and cutoff accuracy without exposing photos or free text. Results logged in `qa-devops-deliverables/all-modules/logs/map-recency.csv` and `evidence.md`.
+
+---
+

@@ -154,3 +154,12 @@ Entries are recorded chronologically. Each entry details **(a)** the AI tool use
 
 ---
 
+### AI-2026-12-21-02 — Diagnose PR #10 merge-conflict syntax errors
+* **Date:** 2026-12-21 | **Author:** `leejiancheng41-create` | **Commit:** `8e58c56`
+* **Tool:** DeepSeek Harness (`dsh`), `gemini-4-neon` (web interface)
+* **Specific Prompt(s):**
+  1. *"PR #10 has a merge conflict in `RiskOverviewActivity.java` and `database-layer.md`. Explain the broken method signature and duplicated lines so I can clean them up safely."*
+* **How Output Was Utilized, Tested & Modified:** Used the diff explanation to manually remove a stray unclosed `renderRisks` signature, restore the null guard, prune unused imports, and deduplicate `DB-01`. Verified via `:app:lintDebug`, `:app:testDebugUnitTest` (18/18), android-test compilation, and `:app:assembleDebug`.
+
+---
+

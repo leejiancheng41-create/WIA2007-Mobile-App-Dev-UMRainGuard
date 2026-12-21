@@ -74,12 +74,92 @@ Entries are recorded chronologically. Each entry details **(a)** the AI tool use
 
 ---
 
+### AI-2026-12-06-00 — Module 5 alert architecture and skeleton (No AI used)
+* **Date:** 2026-12-06 | **Author:** `leejiancheng41-create` | **Commit:** `feat(alert) : implementation of the functions`
+* **Tool:** None (human-authored)
+* **Specific Prompt(s):** None.
+* **How Output Was Utilized, Tested & Modified:** Entirely human-authored. Designed the six-class Module 5 package layout, dependency-injection constructors, `Result<T>` error wrapper, configuration enums, and method stubs. Verified compilation as part of the Module 5 build.
+
+---
+
+### AI-2026-12-06-01 — Room `@Upsert` syntax and unexpired alert DAO queries
+* **Date:** 2026-12-06 | **Author:** `leejiancheng41-create` | **Commit:** `feat(alerts): add unexpired alert DAO queries and demo alert seed`
+* **Tool:** DeepSeek Harness (`dsh`), `gemini-4-neon` (web interface)
+* **Specific Prompt(s):**
+  1. *"Compare `@Insert(onConflict = REPLACE)` vs `@Upsert` in Room for our `AlertDao`, and review our SQL query for fetching active unexpired alerts by timestamp."*
+* **How Output Was Utilized, Tested & Modified:** Adopted the `@Upsert` recommendation to avoid unintended row replacement side effects and refined the `WHERE isActive = 1 AND expiresAt > :now` SQL syntax for `observeActiveUnexpired(long)` and `getActiveUnexpired(long)`. Manually wrote the three campus demo seeds and updated `DB-01`. Verified via `:app:compileDebugJavaWithJavac` and `:app:lintDebug` (JDK 25).
+
+---
+
+### AI-2026-12-06-02 — Refine `MediatorLiveData` and pure-Java alert filtering helpers
+* **Date:** 2026-12-06 | **Author:** `leejiancheng41-create` | **Commit:** `feat(alerts): implement active alert filtering and alert details lookup`
+* **Tool:** DeepSeek Harness (`dsh`), `gemini-4-neon` (web interface)
+* **Specific Prompt(s):**
+  1. *"How can we structure `MediatorLiveData` over `AlertDao.observeActiveUnexpired` so the zone and preference filtering logic stays testable on a plain JVM?"*
+* **How Output Was Utilized, Tested & Modified:** Used the suggested separation pattern to extract pure-Java helpers (`isAlertExpired`, `matchesSubscribedZones`) inside the existing `AlertsRepository` stubs while keeping `MediatorLiveData` as a thin wrapper. Manually defined whole-campus empty-zone semantics and emergency-push override rules. Verified via `:app:compileDebugJavaWithJavac` and `:app:lintDebug`.
+
+---
+
+### AI-2026-12-06-03 — Review admin alert validation edge cases
+* **Date:** 2026-12-06 | **Author:** `leejiancheng41-create` | **Commit:** `feat(alerts): implement admin alert creation and deactivation`
+* **Tool:** DeepSeek Harness (`dsh`), `gemini-4-neon` (web interface)
+* **Specific Prompt(s):**
+  1. *"Review our validation checks for `createAlert` and `deactivateAlert` (admin role, non-empty title/message, future expiry, `CampusZones.ALL`) for any missed edge cases."*
+* **How Output Was Utilized, Tested & Modified:** Incorporated suggested null/blank-string guards and boundary checks on `expiresAt <= now` into our existing stubs, while keeping our custom `Result<T>` error mapping and `UserRole` enforcement unchanged. Verified via `:app:compileDebugJavaWithJavac` and `:app:lintDebug`.
+
+---
+
+### AI-2026-12-06-04 — Refine alert preference persistence and risk overview mapping
+* **Date:** 2026-12-06 | **Author:** `leejiancheng41-create` | **Commit:** `feat(alerts): implement notification preferences and sample risk overview`
+* **Tool:** DeepSeek Harness (`dsh`), `gemini-4-neon` (web interface)
+* **Specific Prompt(s):**
+  1. *"Suggest a clean way to serialize subscribed campus zones in `SharedPreferences` without external JSON libraries, and review our `getRiskOverview` data mapping."*
+* **How Output Was Utilized, Tested & Modified:** Used a `StringSet` defensive-copy snippet for `getPreferences`/`savePreferences` to avoid the Android `SharedPreferences.getStringSet()` mutation pitfall. Manually authored the campus hotspot risk items and updated `DB-01`. Verified via `:app:compileDebugJavaWithJavac` and `:app:lintDebug`.
+
+---
+
+### AI-2026-12-07-01 — Android 13 `POST_NOTIFICATIONS` permission guard and channel boilerplate
+* **Date:** 2026-12-07 | **Author:** `leejiancheng41-create` | **Commit:** `feat(alerts): implement emergency push notifications and AlertsViewModel wiring`
+* **Tool:** DeepSeek Harness (`dsh`), `gemini-4-neon` (web interface)
+* **Specific Prompt(s):**
+  1. *"Summarize the required manifest permission and API 33+ runtime guard for Android notification channels in Java, and check our `AlertsViewModel` executor wiring for leaks."*
+* **How Output Was Utilized, Tested & Modified:** Adapted the API 33 `POST_NOTIFICATIONS` permission-check boilerplate and channel registration into our notification helper. Manually wired `AlertsViewModel` onto the app's existing background `ExecutorService` and `LiveData` and enforced the emergency-only trigger policy (`shouldTriggerPush`). Verified via `:app:compileDebugJavaWithJavac` and `:app:lintDebug`; device notification delivery tracked for QA.
+
+---
+
+### AI-2026-12-07-02 — Refine Module 5 XML layouts and UI helper formatting
+* **Date:** 2026-12-07 | **Author:** `leejiancheng41-create` | **Commit:** `feat(alerts): wire Module 5 UI for alerts, admin actions, preferences, and risk overview`
+* **Tool:** DeepSeek Harness (`dsh`), `gemini-4-neon` (web interface)
+* **Specific Prompt(s):**
+  1. *"Help clean up the XML constraints and spacing for our alert card, create-alert dialog, and hotspot card layouts so they match our existing Material card style."*
+* **How Output Was Utilized, Tested & Modified:** Applied the suggested XML layout refinements to the card and dialog layouts. Manually implemented all Activity wiring (`NotificationsActivity`, `RiskOverviewActivity`, `BaseActivity`, `UIUtils`), role-based button visibility, and `UI-01` documentation updates. Verified via `:app:compileDebugJavaWithJavac` and `:app:lintDebug`.
+
+---
+
+### AI-2026-12-07-03 — Module 5 JVM unit test scaffolding
+* **Date:** 2026-12-07 | **Author:** `leejiancheng41-create` | **Commit:** `test(alerts): add Module 5 unit tests and sync engineering docs`
+* **Tool:** DeepSeek Harness (`dsh`), `gemini-4-neon` (web interface)
+* **Specific Prompt(s):**
+  1. *"Suggest JUnit 4 test-case templates for expiry boundaries, zone matching, and admin validation in `AlertsRepository`."*
+* **How Output Was Utilized, Tested & Modified:** Used the JUnit 4 setup scaffolding to write 10 JVM unit tests, manually adjusting assertions and fixture timestamps to match `MS-01` acceptance criteria. Updated `DB-01` §9.3 open findings. Verified via `:app:compileDebugJavaWithJavac` and `:app:lintDebug`.
+
+---
+
 ### AI-2026-12-21-01 — Brainstorm Module 2 public-projection filter and validation checklist
 * **Date:** 2026-12-21 | **Author:** `ZIXIANG2025` | **Commit:** `feat: implement campus hazard map and automate validation`
 * **Tool:** OpenAI Codex desktop, `GPT-6` (desktop app)
 * **Specific Prompt(s):**
   1. *"Given our Section 5 validation requirements, brainstorm edge cases for filtering private fields out of the public campus map projection and suggest a structured automated test checklist."*
 * **How Output Was Utilized, Tested & Modified:** Used the edge-case checklist to ensure reporter identities, raw free-text notes, and photos were stripped from public map models. Manually implemented the offline campus map, pin selection, filters, and "Report here" location handoff, then adapted the test checklist into 8 JVM checks and 24 Android instrumented checks recorded in `qa-devops-deliverables/validation.md`. Verified via Gradle build, lint, and two full emulator runs (synthetic test data only).
+
+---
+
+### AI-2026-12-21-02 — Diagnose PR #10 merge-conflict syntax errors
+* **Date:** 2026-12-21 | **Author:** `leejiancheng41-create` | **Commit:** `8e58c56`
+* **Tool:** DeepSeek Harness (`dsh`), `gemini-4-neon` (web interface)
+* **Specific Prompt(s):**
+  1. *"PR #10 has a merge conflict in `RiskOverviewActivity.java` and `database-layer.md`. Explain the broken method signature and duplicated lines so I can clean them up safely."*
+* **How Output Was Utilized, Tested & Modified:** Used the diff explanation to manually remove a stray unclosed `renderRisks` signature, restore the null guard, prune unused imports, and deduplicate `DB-01`. Verified via `:app:lintDebug`, `:app:testDebugUnitTest` (18/18), android-test compilation, and `:app:assembleDebug`.
 
 ---
 

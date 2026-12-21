@@ -163,3 +163,48 @@ Entries are recorded chronologically. Each entry details **(a)** the AI tool use
 
 ---
 
+### AI-2026-12-21-03 — Brainstorm Module 3 triage interface, PII redaction, and timeout pattern
+* **Date:** 2026-12-21 | **Author:** `HinataTsuji` | **Commit:** `feat(aitriage): implement AI-assisted report triage`
+* **Tool:** GitHub Copilot, `GPT-5.2` (VS Code Copilot Chat)
+* **Specific Prompt(s):**
+  1. *"Compare our `docs/` spec for Module 3 (`aitriage`) with the existing Java codebase, identify schema mismatches, and suggest a clean provider-interface and timeout-fallback pattern."*
+* **How Output Was Utilized, Tested & Modified:** Adopted the suggested `AiTriageClient` interface abstraction and regex patterns for redacting emails/phone numbers from outbound text. Manually designed and implemented the allowlisted payload builder, background timeout handling, unavailable-provider fallback, Room DAO/repository wiring, role-filtered UI briefs, and four focused JVM tests. Verified via `:app:compileDebugJavaWithJavac`, `:app:testDebugUnitTest`, and `git diff --check`.
+
+---
+
+### AI-2026-12-21-04 — Refine Report Details contrast and timeline filtering logic
+* **Date:** 2026-12-21 | **Author:** `HinataTsuji` | **Commit:** `fix(aitriage): polish report details visibility and contrast`
+* **Tool:** GitHub Copilot, `GPT-5.2` (VS Code Copilot Chat)
+* **Specific Prompt(s):**
+  1. *"Suggest WCAG-friendly colour tokens for our Admin AI review card and review our filter condition for hiding internal `OVERRIDE_AI` audit entries from Campus Users."*
+* **How Output Was Utilized, Tested & Modified:** Applied the suggested high-contrast colour tokens to the admin review card XML, removed the duplicate safety-advice row on the admin view, and verified our non-admin `OVERRIDE_AI` filter predicate without altering any enum or model contracts. Updated `UI-01`. Verified via `:app:compileDebugJavaWithJavac` and `git diff --check`.
+
+---
+
+### AI-2026-12-21-05 — Review Room transaction for moderator severity override
+* **Date:** 2026-12-21 | **Author:** `HinataTsuji` | **Commit:** `fix(aitriage): sync effective severity after override`
+* **Tool:** GitHub Copilot, `GPT-5.2` (VS Code Copilot Chat)
+* **Specific Prompt(s):**
+  1. *"Review our Room DAO `updateSeverity` query inside `recordModeratorOverride` to confirm it updates `reports.severity` atomically while preserving existing audit and privacy rules."*
+* **How Output Was Utilized, Tested & Modified:** Confirmed the `@Query` parameter binding and transaction placement inside `recordModeratorOverride`, keeping our existing role checks, mandatory reason checks, and `OVERRIDE_AI` logging intact. Updated `DB-01` and `MS-01` notes. Verified via `:app:compileDebugJavaWithJavac` (including Room query verification) and `git diff --check`.
+
+---
+
+### AI-2026-12-21-06 — Brainstorm rule-based keyword heuristics for offline `DemoAiTriageClient`
+* **Date:** 2026-12-21 | **Author:** `HinataTsuji` | **Commit:** `feat(aitriage): add rule-based DemoAiTriageClient with offline fallback`
+* **Tool:** Gemini in Android Studio, `Gemini 2.5 Pro`
+* **Specific Prompt(s):**
+  1. *"Suggest a clean keyword-scoring structure for a local rule-based `DemoAiTriageClient` that maps campus storm descriptions to category, severity, and safety advice while keeping offline fallback intact."*
+* **How Output Was Utilized, Tested & Modified:** Used the keyword-scoring structure as a starting point, then manually tailored all UM-specific hazard keywords, confidence thresholds, safety advice copy, and offline connectivity checks inside `DemoAiTriageClient`. Added unit tests covering both rule generation and fallback paths. Verified via `:app:compileDebugJavaWithJavac` and `:app:testDebugUnitTest` (7/7).
+
+---
+
+### AI-2026-12-21-07 — Explain Module 3 routing and diagnose `MissingPermission` lint errors on PR #14
+* **Date:** 2026-12-21 | **Author:** `leejiancheng41-create` | **Commit:** `fix(aitriage): merge main into PR #14, resolve conflicts, and fix lint permission`
+* **Tool:** DeepSeek Harness (`dsh`), `gemini-4-neon` (web interface)
+* **Specific Prompt(s):**
+  1. *"Summarize how PR #14 routes Module 3 triage calls and explain why `:app:lintDebug` is raising `MissingPermission` on the network check."*
+* **How Output Was Utilized, Tested & Modified:** Used the summary to review teammate HinataTsuji's PR #14 architecture and added the missing `ACCESS_NETWORK_STATE` permission declaration flagged by lint. Manually resolved merge conflicts across the repository and tests. Verified via `:app:lintDebug`, `:app:testDebugUnitTest` (24/24), android-test compilation, and `:app:assembleDebug`.
+
+---
+

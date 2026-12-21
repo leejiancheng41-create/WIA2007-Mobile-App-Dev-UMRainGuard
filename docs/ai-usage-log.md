@@ -74,3 +74,12 @@ Entries are recorded chronologically. Each entry details **(a)** the AI tool use
 
 ---
 
+### AI-2026-12-21-01 — Brainstorm Module 2 public-projection filter and validation checklist
+* **Date:** 2026-12-21 | **Author:** `ZIXIANG2025` | **Commit:** `feat: implement campus hazard map and automate validation`
+* **Tool:** OpenAI Codex desktop, `GPT-6` (desktop app)
+* **Specific Prompt(s):**
+  1. *"Given our Section 5 validation requirements, brainstorm edge cases for filtering private fields out of the public campus map projection and suggest a structured automated test checklist."*
+* **How Output Was Utilized, Tested & Modified:** Used the edge-case checklist to ensure reporter identities, raw free-text notes, and photos were stripped from public map models. Manually implemented the offline campus map, pin selection, filters, and "Report here" location handoff, then adapted the test checklist into 8 JVM checks and 24 Android instrumented checks recorded in `qa-devops-deliverables/validation.md`. Verified via Gradle build, lint, and two full emulator runs (synthetic test data only).
+
+---
+

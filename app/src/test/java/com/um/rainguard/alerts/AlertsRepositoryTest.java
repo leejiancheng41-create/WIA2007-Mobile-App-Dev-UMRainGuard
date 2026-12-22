@@ -255,6 +255,23 @@ public class AlertsRepositoryTest {
     }
 
     @Test
+    public void newAlerts_areAnnouncedToStudentsOnly() {
+        Alert fresh = alertDao.getById(publish("KK8"));
+        Alert older = alertDao.getById(publish("KK8"));
+        older.createdAt = studentUser.createdAt - 1L;
+        Alert emergency = alertDao.getById(publish("KK8"));
+        emergency.level = AlertLevel.EMERGENCY; // has its own, louder notification
+        List<Alert> alerts = Arrays.asList(fresh, older, emergency);
+
+        repository.dispatchNewAlerts(alerts, null);
+        repository.dispatchNewAlerts(alerts, adminUser);
+        assertTrue(notificationDispatcher.announcedIds.isEmpty());
+
+        repository.dispatchNewAlerts(alerts, studentUser);
+        assertEquals(Arrays.asList(fresh.alertId), notificationDispatcher.announcedIds);
+    }
+
+    @Test
     public void pastAlerts_onlyEndedOrExpiredOnesTheUserFollows() {
         long now = System.currentTimeMillis();
         Alert active = alertDao.getById(publish("KK8"));
@@ -391,12 +408,18 @@ public class AlertsRepositoryTest {
     private static class FakeNotificationDispatcher extends AlertNotificationDispatcher {
         final List<String> dispatchedIds = new ArrayList<>();
         final List<String> cancelledIds = new ArrayList<>();
+        final List<String> announcedIds = new ArrayList<>();
 
         @Override
         public void dispatchEmergencyNotification(@NonNull Alert alert) {
             if (shouldTriggerPush(alert)) {
                 dispatchedIds.add(alert.alertId);
             }
+        }
+
+        @Override
+        public void dispatchNewAlertNotification(@NonNull Alert alert) {
+            announcedIds.add(alert.alertId);
         }
 
         @Override

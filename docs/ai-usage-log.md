@@ -217,6 +217,42 @@ Entries are recorded chronologically. Each entry details **(a)** the AI tool use
 
 ---
 
+### AI-2026-12-22-02 — Refine `DUPLICATE` status enum and admin confirmation dialog
+* **Date:** 2026-12-22 | **Author:** `leejiancheng41-create` | **Commit:** `feat(verification): add DUPLICATE status and admin Mark as Duplicate workflow`
+* **Tool:** Gemini in Android Studio, `Gemini 2.5 Pro`
+* **Specific Prompt(s):**
+  1. *"Check all `switch` statements on `ReportStatus` that need updating if we add a `DUPLICATE` status, and suggest a reusable note-required dialog pattern matching our existing Reject flow."*
+* **How Output Was Utilized, Tested & Modified:** Used the switch-case checklist to ensure `DUPLICATE` reports are excluded from public map projections. Manually added `ReportStatus.DUPLICATE`, `MARK_DUPLICATE` audit logging, the repository method, and the admin button/dialog in `ReportDetailsActivity.java`. Verified via Gradle compile and build.
+
+---
+
+### AI-2026-12-22-03 — Refine in-memory `Comparator` logic for `MyReportsActivity` sorting
+* **Date:** 2026-12-22 | **Author:** `leejiancheng41-create` | **Commit:** `feat(reports): add Sort dropdown to MyReportsActivity and AllReportsActivity`
+* **Tool:** Gemini in Android Studio, `Gemini 2.5 Pro`
+* **Specific Prompt(s):**
+  1. *"Suggest a clean Java 11 `Comparator` snippet for sorting reports in memory by Newest, Oldest, Category, Location, and Status without breaking null safety."*
+* **How Output Was Utilized, Tested & Modified:** Adapted the null-safe `Comparator.comparing` snippet inside `updateTableResults()` while manually adding the Sort spinner UI and confirming all existing filter controls remained unaffected across `MyReportsActivity` and `AllReportsActivity`. Verified via `./gradlew testDebugUnitTest` and build.
+
+---
+
+### AI-2026-12-22-04 — Test scaffolding for `VerificationModuleTest` U-2/U-3 rules
+* **Date:** 2026-12-22 | **Author:** `leejiancheng41-create` | **Commit:** `test(verification): extend VerificationModuleTest with ReportRepository workflows and U-2/U-3 rules`
+* **Tool:** Gemini in Android Studio, `Gemini 2.5 Pro`
+* **Specific Prompt(s):**
+  1. *"Suggest test-case outlines for `VerificationModuleTest` covering verify, reject (non-empty remarks), assign (verified-only), and resolve transitions."*
+* **How Output Was Utilized, Tested & Modified:** Used the test outlines to implement instrumented workflow tests and manually added the non-empty reject-remarks and verified-status assignment guards in `ReportRepository`. Verified via `./gradlew testDebugUnitTest` and build.
+
+---
+
+### AI-2026-12-22-05 — Flexible date-parsing helper (`yyyy-MM-dd` and `dd/MM/yyyy`)
+* **Date:** 2026-12-22 | **Author:** `leejiancheng41-create` | **Commit:** `feat(reports): update date filter hint and support flexible date formats (yyyy-MM-dd and dd/MM/yyyy)`
+* **Tool:** Gemini in Android Studio, `Gemini 2.5 Pro`
+* **Specific Prompt(s):**
+  1. *"Give a concise Java helper to normalize user date input accepting both `yyyy-MM-dd` and `dd/MM/yyyy` into a canonical `yyyy-MM-dd` string."*
+* **How Output Was Utilized, Tested & Modified:** Integrated the normalization helper into `visibleReports` after adding lenient-parsing guards (`setLenient(false)`), and manually updated the input hints in both layout XML files. Verified via `./gradlew testDebugUnitTest` and build.
+
+---
+
 ### AI-2026-12-22-15 — Refine rolling report-age filter and boundary test cases
 * **Date:** 2026-12-22 | **Author:** `ZIXIANG2025` | **Commit:** `Filter campus hazards by report age and record map and QA regression evidence`
 * **Tool:** OpenAI Codex desktop, `GPT-6` (desktop app)

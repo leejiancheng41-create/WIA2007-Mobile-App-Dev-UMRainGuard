@@ -343,3 +343,12 @@ Entries are recorded chronologically. Each entry details **(a)** the AI tool use
 
 ---
 
+### AI-2026-12-23-01 — Refine coordinate-handoff fix and KK8 regression assertion
+* **Date:** 2026-12-23 | **Author:** `ZIXIANG2025` | **Commit:** `Preserve campus map coordinates when reporting at an existing hazard`
+* **Tool:** OpenAI Codex desktop, `GPT-6` (desktop app)
+* **Specific Prompt(s):**
+  1. *"We found a coordinate mismatch when tapping 'Report here' on an existing marker (e.g., KK8). Review how `PublicHazards` passes marker coordinates to the submission form and suggest a regression assertion."*
+* **How Output Was Utilized, Tested & Modified:** Enforced rendered marker coordinates as the single source of truth in `PublicHazards` and updated named-site/selected-coordinate handoff logic. Added the KK8 regression assertion to `CampusFlowTest`. Verified via 92 JVM tests, 37 emulator tests, and manual KK8 verification (coordinates matched before and after approval under one marker) prior to merging PR #35.
+
+---
+

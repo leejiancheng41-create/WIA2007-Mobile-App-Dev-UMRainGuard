@@ -370,3 +370,12 @@ Entries are recorded chronologically. Each entry details **(a)** the AI tool use
 
 ---
 
+### AI-2026-12-23-04 — Verify Gemini 3.6 Flash header auth and multipart JSON parsing
+* **Date:** 2026-12-23 | **Author:** `ZIXIANG2025` | **Commit:** `Migrate triage to Gemini 3.6 Flash and test the REST client offline`
+* **Tool:** OpenAI Codex desktop, `GPT-6` (desktop app)
+* **Specific Prompt(s):**
+  1. *"Summarize the HTTP header authentication format and multipart/thought-block JSON response structure for `gemini-3.6-flash`, and suggest offline mock-response test cases."*
+* **How Output Was Utilized, Tested & Modified:** Updated the model constant, switched from query-param to header auth, removed the unsupported temperature parameter, and implemented multipart/`thought` JSON parsing. Wrote four offline client tests using the suggested mock structures. Verified via 98 JVM and 41 emulator tests (live inference remains unverified without a local key).
+
+---
+

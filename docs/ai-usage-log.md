@@ -208,3 +208,21 @@ Entries are recorded chronologically. Each entry details **(a)** the AI tool use
 
 ---
 
+### AI-2026-12-22-01 — Review Room 1-to-2 migration and category-override precedence
+* **Date:** 2026-12-22 | **Author:** `leejiancheng41-create` | **Commit:** `fix(aitriage): correct category precedence and add moderator category overrides`
+* **Tool:** GitHub Copilot, `GPT-5.2` (VS Code Copilot Chat)
+* **Specific Prompt(s):**
+  1. *"Review our Room `Migration(1, 2)` SQL for adding `overrideCategory` to `ai_triage_results` and check our category-precedence helper for issues M3-1, M3-2, and M3-6."*
+* **How Output Was Utilized, Tested & Modified:** Verified the `ALTER TABLE` migration syntax and null-safe precedence order (moderator override > AI suggestion, kept distinct from user-reported category). Manually added the `INTERNET` permission, moderator category spinner UI, and persistence wiring. Verified via `:app:testDebugUnitTest` and re-evaluation against 12 synthetic AI cases (category 12/12, severity 6/12).
+
+---
+
+### AI-2026-12-22-10 *(formerly duplicate `-02`)* — Gemini REST API payload & `BuildConfig` key-loading reference
+* **Date:** 2026-12-22 | **Author:** `leejiancheng41-create` | **Commit:** `feat(aitriage): add Gemini provider and BuildConfig key fallback`
+* **Tool:** GitHub Copilot, `GPT-5.2` (VS Code Copilot Chat)
+* **Specific Prompt(s):**
+  1. *"Show how to read an optional API key from `local.properties` into Gradle `BuildConfig` safely with an empty fallback, and outline the JSON request/response schema for the Gemini REST endpoint."*
+* **How Output Was Utilized, Tested & Modified:** Used the `local.properties` Gradle snippet and Gemini JSON schema reference to implement the REST client, input sanitization, response parsing, and automatic fallback to `DemoAiTriageClient` when no key is configured. Verified via `:app:testDebugUnitTest` (all existing unit tests passed); live API inference deferred until local key testing.
+
+---
+

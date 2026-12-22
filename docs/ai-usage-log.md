@@ -361,3 +361,12 @@ Entries are recorded chronologically. Each entry details **(a)** the AI tool use
 
 ---
 
+### AI-2026-12-23-03 — Refine negation regexes for complete-obstruction triage rules
+* **Date:** 2026-12-23 | **Author:** `ZIXIANG2025` | **Commit:** `Flag conflicting campus sites and escalate complete obstructions in demo triage`
+* **Tool:** OpenAI Codex desktop, `GPT-6` (desktop app)
+* **Specific Prompt(s):**
+  1. *"Suggest Java regex patterns that match complete-blockage descriptions while ignoring negated phrases (e.g., 'not blocked'), plus test cases for conflicting campus landmark mentions."*
+* **How Output Was Utilized, Tested & Modified:** Refined the negation-aware regex patterns and manually implemented the complete-obstruction severity escalation and landmark-conflict confirmation prompt in `DemoAiTriageClient`. Added regression tests and verified via 98 JVM tests, 37 emulator tests, and manual demo case `RG-E212` (correctly flagged High severity and KK8 vs. Main Library conflict).
+
+---
+

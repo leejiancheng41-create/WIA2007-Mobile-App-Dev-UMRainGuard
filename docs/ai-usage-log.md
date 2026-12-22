@@ -208,3 +208,57 @@ Entries are recorded chronologically. Each entry details **(a)** the AI tool use
 
 ---
 
+### AI-2026-12-21-08 — Audit unmerged Module 1 branch against `main` documentation
+* **Date:** 2026-12-21 | **Author:** `leejiancheng41-create` | **Commit:** `feat(hazardreporting): merge main into feature/module-1-hazardreporting and resolve regressions AI-2026-12-21-08`
+* **Tool:** Google Antigravity IDE assistant
+* **Specific Prompt(s):**
+  1. *"Inspect `origin/feature/module-1-hazardreporting` against `main` and list any duplicate utility classes, doc mismatches, or potential regressions with Modules 2 and 3. Do not edit files."*
+* **How Output Was Utilized, Tested & Modified:** Used the read-only audit report to plan the merge order. Manually consolidated duplicate `utils/Result` onto `data.model.Result`, reconciled repository and Activity conflicts while preserving Module 2 privacy projections and Module 3 triage/advice views, and updated `DB-01`/`UI-01`/`LC-01`. Verified via conflict-marker scan, `:app:lintDebug`, `:app:testDebugUnitTest`, android-test compilation, and `:app:assembleDebug`.
+
+---
+
+### AI-2026-12-22-02 — Refine `DUPLICATE` status enum and admin confirmation dialog
+* **Date:** 2026-12-22 | **Author:** `leejiancheng41-create` | **Commit:** `feat(verification): add DUPLICATE status and admin Mark as Duplicate workflow`
+* **Tool:** Gemini in Android Studio, `Gemini 2.5 Pro`
+* **Specific Prompt(s):**
+  1. *"Check all `switch` statements on `ReportStatus` that need updating if we add a `DUPLICATE` status, and suggest a reusable note-required dialog pattern matching our existing Reject flow."*
+* **How Output Was Utilized, Tested & Modified:** Used the switch-case checklist to ensure `DUPLICATE` reports are excluded from public map projections. Manually added `ReportStatus.DUPLICATE`, `MARK_DUPLICATE` audit logging, the repository method, and the admin button/dialog in `ReportDetailsActivity.java`. Verified via Gradle compile and build.
+
+---
+
+### AI-2026-12-22-03 — Refine in-memory `Comparator` logic for `MyReportsActivity` sorting
+* **Date:** 2026-12-22 | **Author:** `leejiancheng41-create` | **Commit:** `feat(reports): add Sort dropdown to MyReportsActivity and AllReportsActivity`
+* **Tool:** Gemini in Android Studio, `Gemini 2.5 Pro`
+* **Specific Prompt(s):**
+  1. *"Suggest a clean Java 11 `Comparator` snippet for sorting reports in memory by Newest, Oldest, Category, Location, and Status without breaking null safety."*
+* **How Output Was Utilized, Tested & Modified:** Adapted the null-safe `Comparator.comparing` snippet inside `updateTableResults()` while manually adding the Sort spinner UI and confirming all existing filter controls remained unaffected across `MyReportsActivity` and `AllReportsActivity`. Verified via `./gradlew testDebugUnitTest` and build.
+
+---
+
+### AI-2026-12-22-04 — Test scaffolding for `VerificationModuleTest` U-2/U-3 rules
+* **Date:** 2026-12-22 | **Author:** `leejiancheng41-create` | **Commit:** `test(verification): extend VerificationModuleTest with ReportRepository workflows and U-2/U-3 rules`
+* **Tool:** Gemini in Android Studio, `Gemini 2.5 Pro`
+* **Specific Prompt(s):**
+  1. *"Suggest test-case outlines for `VerificationModuleTest` covering verify, reject (non-empty remarks), assign (verified-only), and resolve transitions."*
+* **How Output Was Utilized, Tested & Modified:** Used the test outlines to implement instrumented workflow tests and manually added the non-empty reject-remarks and verified-status assignment guards in `ReportRepository`. Verified via `./gradlew testDebugUnitTest` and build.
+
+---
+
+### AI-2026-12-22-05 — Flexible date-parsing helper (`yyyy-MM-dd` and `dd/MM/yyyy`)
+* **Date:** 2026-12-22 | **Author:** `leejiancheng41-create` | **Commit:** `feat(reports): update date filter hint and support flexible date formats (yyyy-MM-dd and dd/MM/yyyy)`
+* **Tool:** Gemini in Android Studio, `Gemini 2.5 Pro`
+* **Specific Prompt(s):**
+  1. *"Give a concise Java helper to normalize user date input accepting both `yyyy-MM-dd` and `dd/MM/yyyy` into a canonical `yyyy-MM-dd` string."*
+* **How Output Was Utilized, Tested & Modified:** Integrated the normalization helper into `visibleReports` after adding lenient-parsing guards (`setLenient(false)`), and manually updated the input hints in both layout XML files. Verified via `./gradlew testDebugUnitTest` and build.
+
+---
+
+### AI-2026-12-22-15 — Refine rolling report-age filter and boundary test cases
+* **Date:** 2026-12-22 | **Author:** `ZIXIANG2025` | **Commit:** `Filter campus hazards by report age and record map and QA regression evidence`
+* **Tool:** OpenAI Codex desktop, `GPT-6` (desktop app)
+* **Specific Prompt(s):**
+  1. *"Suggest boundary test cases (exact cutoff, screen rotation, resume refresh) for a rolling time-window filter (`CampusMap.Window`) on public campus hazards."*
+* **How Output Was Utilized, Tested & Modified:** Implemented `CampusMap.Window`, the `filter(..., Window, now)` overload, recency spinner UI, and `onResume()` refresh manually, then used the suggested boundary cases to verify screen recreation and cutoff accuracy without exposing photos or free text. Results logged in `qa-devops-deliverables/all-modules/logs/map-recency.csv` and `evidence.md`.
+
+---
+

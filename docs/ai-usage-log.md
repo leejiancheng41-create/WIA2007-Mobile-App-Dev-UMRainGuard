@@ -352,3 +352,12 @@ Entries are recorded chronologically. Each entry details **(a)** the AI tool use
 
 ---
 
+### AI-2026-12-23-02 — Check Room test-executor syntax for observer-teardown race condition
+* **Date:** 2026-12-23 | **Author:** `ZIXIANG2025` | **Commit:** `Stabilize verification and reporting tests before Room teardown`
+* **Tool:** OpenAI Codex desktop, `GPT-6` (desktop app)
+* **Specific Prompt(s):**
+  1. *"We diagnosed flaky Room teardown failures caused by active `LiveData` observers and async test writes. Suggest the cleanest way to inject a direct test executor without changing our production `ExecutorService`."*
+* **How Output Was Utilized, Tested & Modified:** Used the dependency-injection suggestion to add a package-private test-executor hook while keeping the production background executor untouched. Manually implemented `detachReportObserver()`, removed arbitrary `Thread.sleep` calls, and fixed UI-thread vote handling in tests. Verified via 92 JVM tests, 10 consecutive passes of both test classes, and the full 37-test emulator suite before merging PR #36.
+
+---
+

@@ -289,6 +289,15 @@ Entries are recorded chronologically. Each entry details **(a)** the AI tool use
 
 ---
 
+### AI-2026-12-22-12 — Brainstorm Room-first Firebase Realtime Database mirror & security rules
+* **Date:** 2026-12-22 | **Author:** Xuan Pei (`xuanpeichu-2025`) | **Commit:** `feat(cloud): sync reports, triage, history and alerts through Firebase`
+* **Tool:** Anthropic Claude, `Claude Opus 5.6` (chat)
+* **Specific Prompt(s):**
+  1. *"Brainstorm an optional cloud-mirror pattern using Firebase Realtime Database REST where local Room remains authoritative without changing the Room schema, and explain Firebase security-rule syntax for restricting write paths."*
+* **How Output Was Utilized, Tested & Modified:** Adopted the timestamp-based compare/merge concept and Firebase security-rule syntax reference. Manually designed and implemented the cloud-sync engine, Room adapter (zero schema changes), screen-visible sync hook, and privacy-safe field filtering. Verified via 14 JVM tests, a two-phone local fake-server sync simulation, and an offline rule checker before approving PR #26. Live Firebase device testing tracked as a follow-up.
+
+---
+
 ### AI-2026-12-22-15 — Refine rolling report-age filter and boundary test cases
 * **Date:** 2026-12-22 | **Author:** `ZIXIANG2025` | **Commit:** `Filter campus hazards by report age and record map and QA regression evidence`
 * **Tool:** OpenAI Codex desktop, `GPT-6` (desktop app)

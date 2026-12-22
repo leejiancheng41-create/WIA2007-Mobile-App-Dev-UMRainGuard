@@ -280,6 +280,15 @@ Entries are recorded chronologically. Each entry details **(a)** the AI tool use
 
 ---
 
+### AI-2026-12-22-09 — Review moderation state-transition table (U-3)
+* **Date:** 2026-12-22 | **Author:** Xuan Pei (`xuanpeichu-2025`) | **Commit:** `fix(moderation): allow each action from one status only (AI-2026-12-22-09)`
+* **Tool:** Anthropic Claude, `Claude Opus 5.6` (chat)
+* **Specific Prompt(s):**
+  1. *"Review our U-3 status-transition table against `MS-01` (verify/reject/mark-duplicate only from `PENDING_MODERATOR`; progress updates only from `IN_PROGRESS`) and suggest unit tests to catch invalid transitions."*
+* **How Output Was Utilized, Tested & Modified:** Confirmed the single-source-status preconditions and implemented the transition guards in `ModerationRules`. Adapted five suggested negative-path unit tests into `ModerationRulesTest`. Verified on JVM (`ModerationRulesTest` 13/13 passed; confirmed 2/13 failed on the pre-fix code) before merging PR #25.
+
+---
+
 ### AI-2026-12-22-15 — Refine rolling report-age filter and boundary test cases
 * **Date:** 2026-12-22 | **Author:** `ZIXIANG2025` | **Commit:** `Filter campus hazards by report age and record map and QA regression evidence`
 * **Tool:** OpenAI Codex desktop, `GPT-6` (desktop app)

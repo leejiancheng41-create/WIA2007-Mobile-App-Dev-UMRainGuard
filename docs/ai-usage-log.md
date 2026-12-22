@@ -253,6 +253,33 @@ Entries are recorded chronologically. Each entry details **(a)** the AI tool use
 
 ---
 
+### AI-2026-12-22-06 — Session persistence, navigation sizing, and Google Maps fallback references
+* **Date:** 2026-12-22 | **Author:** `leejiancheng41-create` | **Commit:** `5d4a880`, `24525aa`, `4530949`, `b303e18`, `0e44bdd`
+* **Tool:** Google Antigravity IDE assistant (`Claude Opus`)
+* **Specific Prompt(s):**
+  1. *"Suggest best practices for storing a non-sensitive login session in `SharedPreferences` without saving raw passwords, and explain how to conditionally fall back from Google Maps SDK to a custom canvas view when `MAPS_API_KEY` is blank."*
+* **How Output Was Utilized, Tested & Modified:** Followed the non-password session token pattern and conditional Maps-key check. Manually implemented auto-login routing to Home, enlarged bottom-navigation text dimensions, simplified UI copy across screens, and wired the offline sketch-map fallback so secrets are never committed. Verified via `:app:lintDebug`, `:app:testDebugUnitTest` (`CampusMapTest` 9/9), `:app:assembleDebug`, and `:app:assembleDebugAndroidTest`. Live Maps tiles not tested on device without a local key.
+
+---
+
+### AI-2026-12-22-07 — Debugging map pin geocoding, RBAC checks, and sign-out back-stack leak (N6)
+* **Date:** 2026-12-22 | **Author:** `leejiancheng41-create` | **Commit:** `741392a`, `ef566ed`, `17a62e5`, `9d94826`, `97aad59`, `9de0b17`
+* **Tool:** Google Antigravity IDE assistant (`Claude Opus`)
+* **Specific Prompt(s):**
+  1. *"After device testing we found four issues: (1) map pin reverse-geocoding returns wrong campus names, (2) anyone can pick Admin on login, (3) moderation methods lack caller-role guards, and (4) pressing Back after sign-out reopens the map (N6). Suggest clean Android/Java patterns to fix each."*
+* **How Output Was Utilized, Tested & Modified:** Used the `FLAG_ACTIVITY_CLEAR_TASK | FLAG_ACTIVITY_NEW_TASK` + `onResume` session-guard advice to fix N6, and adapted a nearest-landmark distance check for pin naming. Manually implemented the admin email allow-list, separate admin credential check, pure-Java caller-role guards, and `SignOutPrivacyTest`. Verified via `lintDebug`, `testDebugUnitTest` (37/37), and `Pixel_10a` API 37 device tests (`SignOutPrivacyTest` 2/2; full suite 26/27 with one pre-existing `CampusFlowTest` failure).
+
+---
+
+### AI-2026-12-22-08 — Explain PR #23 merge conflicts and sync documentation
+* **Date:** 2026-12-22 | **Author:** `leejiancheng41-create` | **Commit:** `docs: update README sign-in guide and append AI usage log entries AI-2026-12-22-08`
+* **Tool:** Google Antigravity IDE assistant (`Gemini 2.5 Pro`)
+* **Specific Prompt(s):**
+  1. *"Summarize the conflicting hunks between PR #23 and `origin/main` in repository and moderation test helpers, and help polish the updated README sign-in guide."*
+* **How Output Was Utilized, Tested & Modified:** Reviewed the conflict breakdown and manually resolved the repository, moderation, and test-helper files to preserve both branches' fixes. Refined the README sign-in wording. Verified via conflict-marker scan, `lintDebug`, `testDebugUnitTest` (39/39), APK builds, and `gh pr view 23` (`MERGEABLE`).
+
+---
+
 ### AI-2026-12-22-15 — Refine rolling report-age filter and boundary test cases
 * **Date:** 2026-12-22 | **Author:** `ZIXIANG2025` | **Commit:** `Filter campus hazards by report age and record map and QA regression evidence`
 * **Tool:** OpenAI Codex desktop, `GPT-6` (desktop app)

@@ -208,6 +208,15 @@ Entries are recorded chronologically. Each entry details **(a)** the AI tool use
 
 ---
 
+### AI-2026-12-21-08 — Audit unmerged Module 1 branch against `main` documentation
+* **Date:** 2026-12-21 | **Author:** `leejiancheng41-create` | **Commit:** `feat(hazardreporting): merge main into feature/module-1-hazardreporting and resolve regressions AI-2026-12-21-08`
+* **Tool:** Google Antigravity IDE assistant
+* **Specific Prompt(s):**
+  1. *"Inspect `origin/feature/module-1-hazardreporting` against `main` and list any duplicate utility classes, doc mismatches, or potential regressions with Modules 2 and 3. Do not edit files."*
+* **How Output Was Utilized, Tested & Modified:** Used the read-only audit report to plan the merge order. Manually consolidated duplicate `utils/Result` onto `data.model.Result`, reconciled repository and Activity conflicts while preserving Module 2 privacy projections and Module 3 triage/advice views, and updated `DB-01`/`UI-01`/`LC-01`. Verified via conflict-marker scan, `:app:lintDebug`, `:app:testDebugUnitTest`, android-test compilation, and `:app:assembleDebug`.
+
+---
+
 ### AI-2026-12-22-01 — Review Room 1-to-2 migration and category-override precedence
 * **Date:** 2026-12-22 | **Author:** `leejiancheng41-create` | **Commit:** `fix(aitriage): correct category precedence and add moderator category overrides`
 * **Tool:** GitHub Copilot, `GPT-5.2` (VS Code Copilot Chat)
@@ -217,12 +226,102 @@ Entries are recorded chronologically. Each entry details **(a)** the AI tool use
 
 ---
 
+### AI-2026-12-22-02 — Refine `DUPLICATE` status enum and admin confirmation dialog
+* **Date:** 2026-12-22 | **Author:** `leejiancheng41-create` | **Commit:** `feat(verification): add DUPLICATE status and admin Mark as Duplicate workflow`
+* **Tool:** Gemini in Android Studio, `Gemini 2.5 Pro`
+* **Specific Prompt(s):**
+  1. *"Check all `switch` statements on `ReportStatus` that need updating if we add a `DUPLICATE` status, and suggest a reusable note-required dialog pattern matching our existing Reject flow."*
+* **How Output Was Utilized, Tested & Modified:** Used the switch-case checklist to ensure `DUPLICATE` reports are excluded from public map projections. Manually added `ReportStatus.DUPLICATE`, `MARK_DUPLICATE` audit logging, the repository method, and the admin button/dialog in `ReportDetailsActivity.java`. Verified via Gradle compile and build.
+
+---
+
+### AI-2026-12-22-03 — Refine in-memory `Comparator` logic for `MyReportsActivity` sorting
+* **Date:** 2026-12-22 | **Author:** `leejiancheng41-create` | **Commit:** `feat(reports): add Sort dropdown to MyReportsActivity and AllReportsActivity`
+* **Tool:** Gemini in Android Studio, `Gemini 2.5 Pro`
+* **Specific Prompt(s):**
+  1. *"Suggest a clean Java 11 `Comparator` snippet for sorting reports in memory by Newest, Oldest, Category, Location, and Status without breaking null safety."*
+* **How Output Was Utilized, Tested & Modified:** Adapted the null-safe `Comparator.comparing` snippet inside `updateTableResults()` while manually adding the Sort spinner UI and confirming all existing filter controls remained unaffected across `MyReportsActivity` and `AllReportsActivity`. Verified via `./gradlew testDebugUnitTest` and build.
+
+---
+
+### AI-2026-12-22-04 — Test scaffolding for `VerificationModuleTest` U-2/U-3 rules
+* **Date:** 2026-12-22 | **Author:** `leejiancheng41-create` | **Commit:** `test(verification): extend VerificationModuleTest with ReportRepository workflows and U-2/U-3 rules`
+* **Tool:** Gemini in Android Studio, `Gemini 2.5 Pro`
+* **Specific Prompt(s):**
+  1. *"Suggest test-case outlines for `VerificationModuleTest` covering verify, reject (non-empty remarks), assign (verified-only), and resolve transitions."*
+* **How Output Was Utilized, Tested & Modified:** Used the test outlines to implement instrumented workflow tests and manually added the non-empty reject-remarks and verified-status assignment guards in `ReportRepository`. Verified via `./gradlew testDebugUnitTest` and build.
+
+---
+
+### AI-2026-12-22-05 — Flexible date-parsing helper (`yyyy-MM-dd` and `dd/MM/yyyy`)
+* **Date:** 2026-12-22 | **Author:** `leejiancheng41-create` | **Commit:** `feat(reports): update date filter hint and support flexible date formats (yyyy-MM-dd and dd/MM/yyyy)`
+* **Tool:** Gemini in Android Studio, `Gemini 2.5 Pro`
+* **Specific Prompt(s):**
+  1. *"Give a concise Java helper to normalize user date input accepting both `yyyy-MM-dd` and `dd/MM/yyyy` into a canonical `yyyy-MM-dd` string."*
+* **How Output Was Utilized, Tested & Modified:** Integrated the normalization helper into `visibleReports` after adding lenient-parsing guards (`setLenient(false)`), and manually updated the input hints in both layout XML files. Verified via `./gradlew testDebugUnitTest` and build.
+
+---
+
+### AI-2026-12-22-06 — Session persistence, navigation sizing, and Google Maps fallback references
+* **Date:** 2026-12-22 | **Author:** `leejiancheng41-create` | **Commit:** `5d4a880`, `24525aa`, `4530949`, `b303e18`, `0e44bdd`
+* **Tool:** Google Antigravity IDE assistant (`Claude Opus`)
+* **Specific Prompt(s):**
+  1. *"Suggest best practices for storing a non-sensitive login session in `SharedPreferences` without saving raw passwords, and explain how to conditionally fall back from Google Maps SDK to a custom canvas view when `MAPS_API_KEY` is blank."*
+* **How Output Was Utilized, Tested & Modified:** Followed the non-password session token pattern and conditional Maps-key check. Manually implemented auto-login routing to Home, enlarged bottom-navigation text dimensions, simplified UI copy across screens, and wired the offline sketch-map fallback so secrets are never committed. Verified via `:app:lintDebug`, `:app:testDebugUnitTest` (`CampusMapTest` 9/9), `:app:assembleDebug`, and `:app:assembleDebugAndroidTest`. Live Maps tiles not tested on device without a local key.
+
+---
+
+### AI-2026-12-22-07 — Debugging map pin geocoding, RBAC checks, and sign-out back-stack leak (N6)
+* **Date:** 2026-12-22 | **Author:** `leejiancheng41-create` | **Commit:** `741392a`, `ef566ed`, `17a62e5`, `9d94826`, `97aad59`, `9de0b17`
+* **Tool:** Google Antigravity IDE assistant (`Claude Opus`)
+* **Specific Prompt(s):**
+  1. *"After device testing we found four issues: (1) map pin reverse-geocoding returns wrong campus names, (2) anyone can pick Admin on login, (3) moderation methods lack caller-role guards, and (4) pressing Back after sign-out reopens the map (N6). Suggest clean Android/Java patterns to fix each."*
+* **How Output Was Utilized, Tested & Modified:** Used the `FLAG_ACTIVITY_CLEAR_TASK | FLAG_ACTIVITY_NEW_TASK` + `onResume` session-guard advice to fix N6, and adapted a nearest-landmark distance check for pin naming. Manually implemented the admin email allow-list, separate admin credential check, pure-Java caller-role guards, and `SignOutPrivacyTest`. Verified via `lintDebug`, `testDebugUnitTest` (37/37), and `Pixel_10a` API 37 device tests (`SignOutPrivacyTest` 2/2; full suite 26/27 with one pre-existing `CampusFlowTest` failure).
+
+---
+
+### AI-2026-12-22-08 — Explain PR #23 merge conflicts and sync documentation
+* **Date:** 2026-12-22 | **Author:** `leejiancheng41-create` | **Commit:** `docs: update README sign-in guide and append AI usage log entries AI-2026-12-22-08`
+* **Tool:** Google Antigravity IDE assistant (`Gemini 2.5 Pro`)
+* **Specific Prompt(s):**
+  1. *"Summarize the conflicting hunks between PR #23 and `origin/main` in repository and moderation test helpers, and help polish the updated README sign-in guide."*
+* **How Output Was Utilized, Tested & Modified:** Reviewed the conflict breakdown and manually resolved the repository, moderation, and test-helper files to preserve both branches' fixes. Refined the README sign-in wording. Verified via conflict-marker scan, `lintDebug`, `testDebugUnitTest` (39/39), APK builds, and `gh pr view 23` (`MERGEABLE`).
+
+---
+
+### AI-2026-12-22-09 — Review moderation state-transition table (U-3)
+* **Date:** 2026-12-22 | **Author:** Xuan Pei (`xuanpeichu-2025`) | **Commit:** `fix(moderation): allow each action from one status only (AI-2026-12-22-09)`
+* **Tool:** Anthropic Claude, `Claude Opus 5.6` (chat)
+* **Specific Prompt(s):**
+  1. *"Review our U-3 status-transition table against `MS-01` (verify/reject/mark-duplicate only from `PENDING_MODERATOR`; progress updates only from `IN_PROGRESS`) and suggest unit tests to catch invalid transitions."*
+* **How Output Was Utilized, Tested & Modified:** Confirmed the single-source-status preconditions and implemented the transition guards in `ModerationRules`. Adapted five suggested negative-path unit tests into `ModerationRulesTest`. Verified on JVM (`ModerationRulesTest` 13/13 passed; confirmed 2/13 failed on the pre-fix code) before merging PR #25.
+
+---
+
 ### AI-2026-12-22-10 *(formerly duplicate `-02`)* — Gemini REST API payload & `BuildConfig` key-loading reference
 * **Date:** 2026-12-22 | **Author:** `leejiancheng41-create` | **Commit:** `feat(aitriage): add Gemini provider and BuildConfig key fallback`
 * **Tool:** GitHub Copilot, `GPT-5.2` (VS Code Copilot Chat)
 * **Specific Prompt(s):**
   1. *"Show how to read an optional API key from `local.properties` into Gradle `BuildConfig` safely with an empty fallback, and outline the JSON request/response schema for the Gemini REST endpoint."*
 * **How Output Was Utilized, Tested & Modified:** Used the `local.properties` Gradle snippet and Gemini JSON schema reference to implement the REST client, input sanitization, response parsing, and automatic fallback to `DemoAiTriageClient` when no key is configured. Verified via `:app:testDebugUnitTest` (all existing unit tests passed); live API inference deferred until local key testing.
+
+---
+
+### AI-2026-12-22-12 — Brainstorm Room-first Firebase Realtime Database mirror & security rules
+* **Date:** 2026-12-22 | **Author:** Xuan Pei (`xuanpeichu-2025`) | **Commit:** `feat(cloud): sync reports, triage, history and alerts through Firebase`
+* **Tool:** Anthropic Claude, `Claude Opus 5.6` (chat)
+* **Specific Prompt(s):**
+  1. *"Brainstorm an optional cloud-mirror pattern using Firebase Realtime Database REST where local Room remains authoritative without changing the Room schema, and explain Firebase security-rule syntax for restricting write paths."*
+* **How Output Was Utilized, Tested & Modified:** Adopted the timestamp-based compare/merge concept and Firebase security-rule syntax reference. Manually designed and implemented the cloud-sync engine, Room adapter (zero schema changes), screen-visible sync hook, and privacy-safe field filtering. Verified via 14 JVM tests, a two-phone local fake-server sync simulation, and an offline rule checker before approving PR #26. Live Firebase device testing tracked as a follow-up.
+
+---
+
+### AI-2026-12-22-15 — Refine rolling report-age filter and boundary test cases
+* **Date:** 2026-12-22 | **Author:** `ZIXIANG2025` | **Commit:** `Filter campus hazards by report age and record map and QA regression evidence`
+* **Tool:** OpenAI Codex desktop, `GPT-6` (desktop app)
+* **Specific Prompt(s):**
+  1. *"Suggest boundary test cases (exact cutoff, screen rotation, resume refresh) for a rolling time-window filter (`CampusMap.Window`) on public campus hazards."*
+* **How Output Was Utilized, Tested & Modified:** Implemented `CampusMap.Window`, the `filter(..., Window, now)` overload, recency spinner UI, and `onResume()` refresh manually, then used the suggested boundary cases to verify screen recreation and cutoff accuracy without exposing photos or free text. Results logged in `qa-devops-deliverables/all-modules/logs/map-recency.csv` and `evidence.md`.
 
 ---
 

@@ -316,6 +316,24 @@ Entries are recorded chronologically. Each entry details **(a)** the AI tool use
 
 ---
 
+### AI-2026-12-22-13 — Firebase Auth, Google Sign-In, and password-hashing references on `feature/login`
+* **Date:** 2026-12-22 | **Author:** `leejiancheng41-create` | **Commit:** `feat(auth): add persistent registration, email sign-in, and Google Sign-In`
+* **Tool:** Google Antigravity IDE assistant (`Gemini 2.5 Pro`)
+* **Specific Prompt(s):**
+  1. *"Summarize how to combine Firebase Email/Password and Google Sign-In with a local fallback store in Android Java, and provide a salted PBKDF2/SHA-256 hashing reference for local fallback credentials."*
+* **How Output Was Utilized, Tested & Modified:** Used the credential-hashing reference and Google Sign-In dependency setup as building blocks. Manually designed and implemented the dual-provider auth flow, Campus/Admin registration rules, admin access-code validation (`UM-ADMIN-2026`), open email-domain policy, Settings wiring, and auth unit tests. Verified via `lintDebug`, `testDebugUnitTest` (74/74), and APK builds (pre-existing `ExtraQA` mismatch noted separately).
+
+---
+
+### AI-2026-12-22-14 — Review `origin/main` merge diffs into `feature/login`
+* **Date:** 2026-12-22 | **Author:** `leejiancheng41-create` | **Commit:** `chore(auth): merge origin/main into feature/login`
+* **Tool:** Google Antigravity IDE assistant (`Gemini 2.5 Pro`)
+* **Specific Prompt(s):**
+  1. *"Explain the differences in `MainActivity.java` and `BaseActivity.java` between `origin/main` (`cc03a0e`) and `feature/login` (`5e8e232`) so I can resolve conflicts while keeping the latest `main` navigation behaviour."*
+* **How Output Was Utilized, Tested & Modified:** Used the diff explanation to manually reconcile `MainActivity`, `BaseActivity`, and `README.md` under our "prefer latest `main`" policy. Verified via conflict scan, `lintDebug`, `testDebugUnitTest` (92/92), APK builds, and extended-QA compilation.
+
+---
+
 ### AI-2026-12-22-15 — Refine rolling report-age filter and boundary test cases
 * **Date:** 2026-12-22 | **Author:** `ZIXIANG2025` | **Commit:** `Filter campus hazards by report age and record map and QA regression evidence`
 * **Tool:** OpenAI Codex desktop, `GPT-6` (desktop app)

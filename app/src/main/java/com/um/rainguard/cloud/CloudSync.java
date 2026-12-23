@@ -37,6 +37,7 @@ public final class CloudSync {
     private static final String TAG = "RainGuardCloud";
     private static final long EVERY_SECONDS = 10L;
     private static final long AFTER_CHANGE_MILLIS = 700L;
+    private static final long PHOTO_RETRY_MILLIS = 60_000L;
 
     private static volatile CloudSync instance;
 
@@ -50,7 +51,9 @@ public final class CloudSync {
 
     // Used on the worker thread only.
     private CloudSyncEngine engine;
+    private PhotoSync photos;
     private String lastProblem;
+    private long photosWaitUntil;
 
     private volatile ScheduledFuture<?> soon;
 
@@ -99,11 +102,24 @@ public final class CloudSync {
                 Log.i(TAG, "Synced: sent " + result.sent + ", received " + result.received
                         + ", refused " + result.rejected);
             }
+            syncPhotos();
         } catch (IOException | RuntimeException problem) {
             // Never crash the app because of the cloud. Say each new problem once, not every 10 s.
             String message = String.valueOf(problem.getMessage());
             if (!message.equals(lastProblem)) Log.w(TAG, "Cloud sync failed, will try again: " + message);
             lastProblem = message;
+        }
+    }
+
+    /** After the reports, and on its own, so a photo problem never stops the reports. */
+    private void syncPhotos() {
+        if (System.currentTimeMillis() < photosWaitUntil) return;
+        try {
+            int moved = photos.sync();
+            if (moved > 0) Log.i(TAG, "Photos sent or received: " + moved);
+        } catch (IOException | RuntimeException problem) {
+            photosWaitUntil = System.currentTimeMillis() + PHOTO_RETRY_MILLIS;
+            Log.w(TAG, "Photo sync failed, will try again in a minute: " + problem.getMessage());
         }
     }
 
@@ -129,6 +145,7 @@ public final class CloudSync {
                 syncSoon();
             }
         });
+        photos = new PhotoSync(new PhotoFiles(context, db), api);
         return new CloudSyncEngine(new RoomStore(db), api,
                 new FileBase(new File(context.getFilesDir(), "cloud_base.json")));
     }

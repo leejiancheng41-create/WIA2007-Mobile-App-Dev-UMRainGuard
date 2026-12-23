@@ -10,7 +10,7 @@ import androidx.room.Query;
 
 import java.util.List;
 
-/** Whole-table reads for the cloud sync. Call from a background thread only. */
+/** Whole-table reads and photo addresses for the cloud sync. Call from a background thread only. */
 @Dao
 public interface CloudDao {
     @Query("SELECT * FROM reports")
@@ -27,4 +27,13 @@ public interface CloudDao {
 
     @Query("SELECT * FROM verification_logs WHERE logId = :logId")
     VerificationLog logById(String logId);
+
+    // A photo from another phone never replaces one that is already here.
+    @Query("UPDATE reports SET photoUri = :address "
+            + "WHERE reportId = :reportId AND (photoUri IS NULL OR photoUri = '')")
+    void setPhoto(String reportId, String address);
+
+    @Query("UPDATE reports SET completionPhotoUri = :address "
+            + "WHERE reportId = :reportId AND (completionPhotoUri IS NULL OR completionPhotoUri = '')")
+    void setCompletionPhoto(String reportId, String address);
 }

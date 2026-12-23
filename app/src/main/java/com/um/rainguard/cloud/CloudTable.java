@@ -9,8 +9,8 @@ import java.util.Set;
  * The four tables that are shared through the cloud, and the only columns that may leave the phone.
  *
  * <p>The users table is deliberately missing: e-mail addresses, names and matric numbers stay on
- * the phone. Photo columns are missing too, because they hold a file address that only works on the
- * phone that took the photo.
+ * the phone. Photo columns are missing too, because they hold a file address that only works on one
+ * phone. {@link PhotoSync} shares the photos themselves.
  */
 enum CloudTable {
     REPORTS("reports", "updatedAt",

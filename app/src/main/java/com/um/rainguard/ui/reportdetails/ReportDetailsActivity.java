@@ -276,7 +276,8 @@ public class ReportDetailsActivity extends BaseActivity {
                 ? "AI suggestion · administrator makes the final decision"
                 : "AI unavailable, manual review");
         binding.detailAiSummaryText.setText(available && hasText(triage.summary)
-                ? triage.summary : "AI unavailable, manual review");
+                ? triage.summary : triage != null && hasText(triage.errorMessage)
+                ? triage.errorMessage : "AI unavailable, manual review");
         binding.detailSuggestedRiskText.setText(available
                 ? "Suggested category: " + UIUtils.categoryLabel(triage.suggestedCategory)
                     + " · severity: " + UIUtils.riskLabel(triage.suggestedSeverity)

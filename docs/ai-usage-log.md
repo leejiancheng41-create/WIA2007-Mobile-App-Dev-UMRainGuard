@@ -406,3 +406,9 @@ Entries are recorded chronologically. Each entry details **(a)** the AI tool use
 
 ---
 
+### AI-2026-12-23-08 — Brainstorm bitmap resizing and payload limits for Firebase photo sync
+* **Date:** 2026-12-23 | **Author:** Xuan Pei (`xuanpeichu-2025`) | **Commit:** `Share report photos between phones`
+* **Tool:** Anthropic Claude, `Claude Opus 5.6` (chat)
+* **Specific Prompt(s):**
+  1. *"Suggest a memory-safe Android `Bitmap` downscaling snippet (max 1024 px) and Firebase security-rule size guard for syncing report and completion photos across devices."*
+* **How Output Was Utilized, Tested & Modified:** Adapted the `inSampleSize`/1024-pixel downscaling snippet to prevent `OutOfMemoryError` and added the byte-size guard to our Firebase rules. Manually wired cloud photo read/write support into the existing sync mirror, updated `ReportDetailsActivity` to render shared photos, documented privacy warnings, and wrote `PhotoSyncTest`. Verified via `PhotoSyncTest` and the full JVM suite; two-phone live Firebase testing tracked as a follow-up.

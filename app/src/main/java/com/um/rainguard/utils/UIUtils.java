@@ -48,6 +48,10 @@ public class UIUtils {
         });
     }
 
+    public static String reportCount(int count) {
+        return count + (count == 1 ? " report" : " reports");
+    }
+
     // --- colours -----------------------------------------------------------
     // The renderers read colours from the labels above, so both the typed enum
     // and the display string keep working.

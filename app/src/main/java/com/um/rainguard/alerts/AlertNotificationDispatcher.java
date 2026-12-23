@@ -31,6 +31,7 @@ public class AlertNotificationDispatcher {
     public static final String CHANNEL_EMERGENCY_ID = "rainguard_emergency_alerts";
     public static final String CHANNEL_GENERAL_ID = "rainguard_general_alerts";
     private static final String NOTIFIED_PREFERENCES = "rainguard_notified_alerts";
+    private static final String NEW_ALERT_KEY = "new:";
     private static final String KEY_NOTIFIED_IDS = "alert_ids";
 
     @Nullable
@@ -85,7 +86,27 @@ public class AlertNotificationDispatcher {
     }
 
     public void dispatchEmergencyNotification(@NonNull Alert alert) {
-        if (!shouldTriggerPush(alert) || appContext == null) {
+        if (!shouldTriggerPush(alert)) {
+            return;
+        }
+        announce(alert, alert.alertId, CHANNEL_EMERGENCY_ID, "EMERGENCY: " + alert.title,
+                NotificationCompat.PRIORITY_HIGH, NotificationCompat.CATEGORY_ALARM);
+    }
+
+    /** For alerts below emergency level, such as a hazard that an administrator has just verified. */
+    public void dispatchNewAlertNotification(@NonNull Alert alert) {
+        if (!alert.isActive || shouldTriggerPush(alert)) {
+            return;
+        }
+        // Its own key, so the alert is announced again if it later becomes an emergency.
+        announce(alert, NEW_ALERT_KEY + alert.alertId, CHANNEL_GENERAL_ID, "New alert: " + alert.title,
+                NotificationCompat.PRIORITY_DEFAULT, NotificationCompat.CATEGORY_STATUS);
+    }
+
+    /** Shows the notification once per key on this phone. */
+    private void announce(Alert alert, String key, String channel, String title, int priority,
+                          String category) {
+        if (appContext == null) {
             return;
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
@@ -93,7 +114,7 @@ public class AlertNotificationDispatcher {
                 != PackageManager.PERMISSION_GRANTED) {
             return;
         }
-        if (!dispatchedAlertIds.add(alert.alertId)) {
+        if (!dispatchedAlertIds.add(key)) {
             return;
         }
         saveDispatchedIds();
@@ -111,13 +132,13 @@ public class AlertNotificationDispatcher {
         );
 
         String body = buildNotificationBody(alert);
-        NotificationCompat.Builder builder = new NotificationCompat.Builder(appContext, CHANNEL_EMERGENCY_ID)
+        NotificationCompat.Builder builder = new NotificationCompat.Builder(appContext, channel)
                 .setSmallIcon(android.R.drawable.ic_dialog_alert)
-                .setContentTitle("EMERGENCY: " + alert.title)
+                .setContentTitle(title)
                 .setContentText(alert.message)
                 .setStyle(new NotificationCompat.BigTextStyle().bigText(body))
-                .setPriority(NotificationCompat.PRIORITY_HIGH)
-                .setCategory(NotificationCompat.CATEGORY_ALARM)
+                .setPriority(priority)
+                .setCategory(category)
                 .setAutoCancel(true)
                 .setContentIntent(pendingIntent);
 
@@ -126,6 +147,7 @@ public class AlertNotificationDispatcher {
 
     public void cancelNotification(@NonNull String alertId) {
         dispatchedAlertIds.remove(alertId);
+        dispatchedAlertIds.remove(NEW_ALERT_KEY + alertId);
         if (appContext == null) {
             return;
         }

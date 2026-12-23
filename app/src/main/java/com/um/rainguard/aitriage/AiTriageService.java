@@ -5,12 +5,14 @@ import com.um.rainguard.data.model.AiTriage;
 import com.um.rainguard.data.model.Report;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
+import java.util.regex.Pattern;
 
 /** Runs bounded AI analysis and turns all provider failures into a manual-review triage row. */
 public final class AiTriageService {
@@ -38,8 +40,8 @@ public final class AiTriageService {
 
         long startNanos = System.nanoTime();
         ExecutorService executor = Executors.newSingleThreadExecutor();
-        Future<AiTriageResult> resultFuture = executor.submit(
-                () -> client.analyze(new TriageInput(report)));
+        TriageInput input = new TriageInput(report);
+        Future<AiTriageResult> resultFuture = executor.submit(() -> client.analyze(input));
         try {
             AiTriageResult result = resultFuture.get(timeoutMillis, TimeUnit.MILLISECONDS);
             if (!isComplete(result)) {
@@ -49,8 +51,16 @@ public final class AiTriageService {
                 triage.suggestedCategory = result.category;
                 triage.suggestedSeverity = result.severity;
                 triage.confidence = result.confidence;
-                triage.summary = AiTriagePrivacy.redact(result.summary);
-                triage.suggestedAction = AiTriagePrivacy.redact(result.nextAction);
+                String otherSite = conflictingSite(input);
+                if (otherSite == null) {
+                    triage.summary = AiTriagePrivacy.redact(result.summary);
+                    triage.suggestedAction = AiTriagePrivacy.redact(result.nextAction);
+                } else {
+                    triage.summary = "Location mismatch. Selected site: "
+                            + input.locationName
+                            + ". The description mentions " + otherSite + ".";
+                    triage.suggestedAction = "Confirm the incident location with the reporter before dispatching a team.";
+                }
                 triage.safetyAdviceGenerated = AiTriagePrivacy.redact(result.safetyAdvice);
                 triage.modelName = AiTriagePrivacy.redact(result.modelName);
             }
@@ -82,6 +92,52 @@ public final class AiTriageService {
             triage.createdAt = System.currentTimeMillis();
         }
         return triage;
+    }
+
+    // Compare known campus landmarks, never infer a replacement pin from free text.
+    private static final String[][] LANDMARKS = {
+            {"KK8", "kk8", "kk 8"},
+            {"Main Library", "main library", "library"},
+            {"Faculty of Engineering", "faculty of engineering", "engineering faculty",
+                    "engineering building", "engineering block"},
+            {"Rimba Ilmu", "rimba ilmu"},
+            {"Dewan Tunku Canselor", "dewan tunku canselor", "dtc"}
+    };
+
+    /** "The library staff" are people, so the words before "staff" do not name a place. */
+    private static final Pattern PEOPLE = Pattern.compile(
+            " (?:team|teams|staff|student|students|worker|workers|crew|guard|guards|officer|officers"
+            + "|resident|residents|lecturer|lecturers|technician|technicians|contractor|contractors) .*");
+
+    private static boolean mentionsPlace(String description, String alias) {
+        for (int at = description.indexOf(alias); at >= 0; at = description.indexOf(alias, at + 1)) {
+            String after = description.substring(at + alias.length() - 1);
+            if (!PEOPLE.matcher(after).matches()) return true;
+        }
+        return false;
+    }
+
+    private static String conflictingSite(TriageInput input) {
+        String selected = normalize(input.locationName);
+        String description = normalize(input.description);
+        boolean known = false;
+        String other = null;
+        for (String[] site : LANDMARKS) {
+            boolean selectedHere = false;
+            boolean mentioned = false;
+            for (int i = 1; i < site.length; i++) {
+                String alias = " " + site[i] + " ";
+                selectedHere |= selected.contains(alias);
+                mentioned |= mentionsPlace(description, alias);
+            }
+            known |= selectedHere;
+            if (mentioned && !selectedHere) other = site[0];
+        }
+        return known ? other : null;
+    }
+
+    private static String normalize(String text) {
+        return " " + text.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", " ").trim() + " ";
     }
 
     private boolean isComplete(AiTriageResult result) {

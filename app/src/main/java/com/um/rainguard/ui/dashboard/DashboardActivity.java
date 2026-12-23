@@ -220,7 +220,7 @@ public class DashboardActivity extends BaseActivity {
 
         List<Report> matches = repository.visibleReports(true, userId, query, status, category, risk, day);
 
-        adminBinding.adminReportsSubtitle.setText(matches.size() + " reports");
+        adminBinding.adminReportsSubtitle.setText(UIUtils.reportCount(matches.size()));
 
         adminBinding.adminTableBody.removeAllViews();
         if (matches.isEmpty()) {

@@ -76,6 +76,7 @@ public class AlertsRepository {
             long now = System.currentTimeMillis();
             List<Alert> result = filterActiveAlertsForUser(alerts, user, now);
             dispatchEmergencyAlerts(result);
+            dispatchNewAlerts(result, user);
             filtered.setValue(result);
         });
         return filtered;
@@ -189,6 +190,19 @@ public class AlertsRepository {
         for (Alert alert : alerts) {
             if (alert.level == AlertLevel.EMERGENCY) {
                 notificationDispatcher.dispatchEmergencyNotification(alert);
+            }
+        }
+    }
+
+    /**
+     * Tells campus users about alerts published since they joined. Older alerts and an
+     * administrator's own alerts are only listed on the Notifications page.
+     */
+    void dispatchNewAlerts(@NonNull List<Alert> alerts, @Nullable User user) {
+        if (user == null || user.role.isAdmin()) return;
+        for (Alert alert : alerts) {
+            if (alert.level != AlertLevel.EMERGENCY && alert.createdAt >= user.createdAt) {
+                notificationDispatcher.dispatchNewAlertNotification(alert);
             }
         }
     }

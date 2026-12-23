@@ -379,3 +379,12 @@ Entries are recorded chronologically. Each entry details **(a)** the AI tool use
 
 ---
 
+### AI-2026-12-23-05 — Refine landmark filter and singular/plural wording in triage output
+* **Date:** 2026-12-23 | **Author:** Xuan Pei (`xuanpeichu-2025`) | **Commit:** `fix: location warnings, blocked access advice and report count`
+* **Tool:** Google Antigravity IDE assistant (`Claude Opus`)
+* **Specific Prompt(s):**
+  1. *"Our manual QA caught three regressions: person names triggering location warnings, locked-gate reports missing access-check advice, and '1 reports' pluralisation. Suggest minimal fixes and unit test cases."*
+* **How Output Was Utilized, Tested & Modified:** Applied the people-vs-place exclusion list, added blocked-access routing advice, and fixed singular/plural report-count formatting. Wrote six regression tests in `TriageWordingTest` and verified they pass in the JVM suite.
+
+---
+

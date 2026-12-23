@@ -73,6 +73,11 @@ public final class DemoAiTriageClient implements AiTriageClient {
 
         // 6. Next Action suggestion
         String nextAction = generateSuggestedAction(category, input.locationName);
+        if (category == ReportCategory.OTHER && input.description != null
+                && isAccessProblem(words(input.description))) {
+            nextAction = "Check access at " + input.locationName
+                    + ", clear or open the obstruction, and mark another route until it is passable.";
+        }
 
         // 7. Safety Advice generation
         String safetyAdvice = generateSafetyAdvice(category, severity);
@@ -107,8 +112,8 @@ public final class DemoAiTriageClient implements AiTriageClient {
     }
 
     /**
-     * The first match wins, so the most specific hazards come first. General words such as "drain"
-     * and "block" come last, because people also use them to describe trees, roads and mud.
+     * The first match wins, so the most specific hazards come first. "Drain" comes last, because
+     * people also use it to describe trees, roads and mud. "Block" alone never means a drain.
      */
     private ReportCategory determineCategory(@Nullable ReportCategory inputCat, @Nullable String desc) {
         if (desc != null && !desc.trim().isEmpty()) {
@@ -133,11 +138,27 @@ public final class DemoAiTriageClient implements AiTriageClient {
             if (flooded) {
                 return ReportCategory.OVERFLOW;
             }
-            if (containsAny(lower, "drain", "culvert", "block")) {
+            if (containsAny(lower, DRAINAGE)
+                    || containsAny(lower, BLOCKED) && containsAny(lower, "water ")) {
                 return ReportCategory.CLOGGED_DRAIN;
+            }
+            // Something other than a drain is in the way, such as a locked gate or a parked van.
+            if (isAccessProblem(lower) && inputCat == ReportCategory.CLOGGED_DRAIN) {
+                return ReportCategory.OTHER;
             }
         }
         return inputCat != null ? inputCat : ReportCategory.CLOGGED_DRAIN;
+    }
+
+    private static final String[] DRAINAGE = {"drain", "culvert", "gutter", "sewer", "manhole"};
+
+    private static final String[] BLOCKED = {"blocked", "blocks", "blocking", "blockage", "obstruct"};
+
+    private static boolean isAccessProblem(String text) {
+        boolean closedOff = containsAny(text, BLOCKED) || containsAny(text, "locked", "barricade");
+        boolean wayThrough = containsAny(text, "gate", "door", "fence", "barrier", "entrance", "exit", "walkway",
+                "path", "corridor", "stair", "ramp", "car ", "van ", "vehicle", "lorry", "motorcycle");
+        return closedOff && wayThrough && !containsAny(text, DRAINAGE);
     }
 
     private static String words(String text) {
@@ -204,7 +225,7 @@ public final class DemoAiTriageClient implements AiTriageClient {
             sb.append("Photo evidence attached. ");
         }
 
-        sb.append("The affected area may disrupt movement or present a campus drainage hazard; on-site inspection recommended. ")
+        sb.append("The affected area may disrupt movement or be unsafe; on-site inspection recommended. ")
           .append("This is a rule-based demo summary; administrator review is required.");
 
         return sb.toString();
@@ -246,6 +267,8 @@ public final class DemoAiTriageClient implements AiTriageClient {
                 return "Use another route and keep clear of the blocked road until it is reopened.";
             case SEDIMENT:
                 return "Exercise caution on muddy or slippery pathways near the affected drainage area.";
+            case OTHER:
+                return "Keep clear of the reported hazard and use another route until staff have checked it.";
             case CLOGGED_DRAIN:
             default:
                 if (severity == Severity.HIGH) {

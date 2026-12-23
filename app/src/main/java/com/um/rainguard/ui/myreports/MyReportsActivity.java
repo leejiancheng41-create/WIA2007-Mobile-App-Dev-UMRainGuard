@@ -147,7 +147,7 @@ public class MyReportsActivity extends BaseActivity {
             }
         });
 
-        binding.reportsHeaderSubtitle.setText(matches.size() + " reports · " +
+        binding.reportsHeaderSubtitle.setText(UIUtils.reportCount(matches.size()) + " · " +
                 (isManagement ? "Review, verify and coordinate a response" : "Updates from the maintenance team"));
 
         binding.reportsTableBody.removeAllViews();

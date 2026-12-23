@@ -12,6 +12,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
+import java.util.regex.Pattern;
 
 /** Runs bounded AI analysis and turns all provider failures into a manual-review triage row. */
 public final class AiTriageService {
@@ -97,10 +98,24 @@ public final class AiTriageService {
     private static final String[][] LANDMARKS = {
             {"KK8", "kk8", "kk 8"},
             {"Main Library", "main library", "library"},
-            {"Faculty of Engineering", "engineering"},
+            {"Faculty of Engineering", "faculty of engineering", "engineering faculty",
+                    "engineering building", "engineering block"},
             {"Rimba Ilmu", "rimba ilmu"},
             {"Dewan Tunku Canselor", "dewan tunku canselor", "dtc"}
     };
+
+    /** "The library staff" are people, so the words before "staff" do not name a place. */
+    private static final Pattern PEOPLE = Pattern.compile(
+            " (?:team|teams|staff|student|students|worker|workers|crew|guard|guards|officer|officers"
+            + "|resident|residents|lecturer|lecturers|technician|technicians|contractor|contractors) .*");
+
+    private static boolean mentionsPlace(String description, String alias) {
+        for (int at = description.indexOf(alias); at >= 0; at = description.indexOf(alias, at + 1)) {
+            String after = description.substring(at + alias.length() - 1);
+            if (!PEOPLE.matcher(after).matches()) return true;
+        }
+        return false;
+    }
 
     private static String conflictingSite(TriageInput input) {
         String selected = normalize(input.locationName);
@@ -113,7 +128,7 @@ public final class AiTriageService {
             for (int i = 1; i < site.length; i++) {
                 String alias = " " + site[i] + " ";
                 selectedHere |= selected.contains(alias);
-                mentioned |= description.contains(alias);
+                mentioned |= mentionsPlace(description, alias);
             }
             known |= selectedHere;
             if (mentioned && !selectedHere) other = site[0];

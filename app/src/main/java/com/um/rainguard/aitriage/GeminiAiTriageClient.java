@@ -26,7 +26,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.Locale;
 
 public final class GeminiAiTriageClient implements AiTriageClient {
-    public static final String MODEL_NAME = "gemini-3.6-flash";
+    public static final String MODEL_NAME = "gemini-3.5-flash-lite";
     private static final String ENDPOINT =
             "https://generativelanguage.googleapis.com/v1beta/models/" + MODEL_NAME + ":generateContent";
 
@@ -124,8 +124,11 @@ public final class GeminiAiTriageClient implements AiTriageClient {
         JSONObject content = new JSONObject().put("role", "user").put("parts", parts);
         JSONArray contents = new JSONArray().put(content);
 
+        JSONObject thinkingConfig = new JSONObject()
+                .put("thinkingLevel", "MINIMAL");
         JSONObject generationConfig = new JSONObject()
-                .put("responseMimeType", "application/json");
+                .put("responseMimeType", "application/json")
+                .put("thinkingConfig", thinkingConfig);
         return new JSONObject()
                 .put("contents", contents)
                 .put("generationConfig", generationConfig);

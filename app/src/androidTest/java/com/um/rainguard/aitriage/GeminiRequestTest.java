@@ -53,17 +53,19 @@ public class GeminiRequestTest {
         stub.response = new JSONObject().put("candidates", new JSONArray().put(candidate)).toString();
         AiTriageResult result = client.send(new TriageInput(report), url -> {
             assertEquals("https://generativelanguage.googleapis.com/v1beta/models/"
-                    + "gemini-3.6-flash:generateContent", url.toString());
+                    + "gemini-3.5-flash-lite:generateContent", url.toString());
             return stub;
         });
         assertEquals("POST", stub.getRequestMethod());
         assertEquals("test-only", stub.getRequestProperty("x-goog-api-key"));
         assertFalse(stub.getInstanceFollowRedirects());
         JSONObject request = new JSONObject(stub.body.toString("UTF-8"));
-        assertEquals("application/json", request.getJSONObject("generationConfig")
-                .getString("responseMimeType"));
+        JSONObject generationConfig = request.getJSONObject("generationConfig");
+        assertEquals("application/json", generationConfig.getString("responseMimeType"));
+        assertEquals("MINIMAL", generationConfig.getJSONObject("thinkingConfig")
+                .getString("thinkingLevel"));
         assertTrue(request.getJSONArray("contents").toString().contains(report.description));
-        assertEquals("gemini-3.6-flash", result.modelName);
+        assertEquals("gemini-3.5-flash-lite", result.modelName);
         assertEquals(ReportCategory.FALLEN_TREE, result.category);
         assertEquals(Severity.HIGH, result.severity);
     }

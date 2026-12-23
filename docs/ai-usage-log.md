@@ -397,3 +397,12 @@ Entries are recorded chronologically. Each entry details **(a)** the AI tool use
 
 ---
 
+### AI-2026-12-23-07 — Check `thinkingLevel` JSON parameter for `gemini-3.5-flash-lite`
+* **Date:** 2026-12-23 | **Author:** Lee Jian Cheng (`leejiancheng41-create`) | **Commit:** `fix(ai): changes the gemini model so that the response will be faster`
+* **Tool:** Google Antigravity IDE assistant (`Gemini 2.5 Pro`)
+* **Specific Prompt(s):**
+  1. *"Confirm the exact JSON field name for setting minimal thinking budget (`thinkingLevel: \"MINIMAL\"`) when switching from `gemini-3.6-flash` to `gemini-3.5-flash-lite` without changing our response schema."*
+* **How Output Was Utilized, Tested & Modified:** Updated the model constant and request-body parameter to `gemini-3.5-flash-lite` with `thinkingLevel: "MINIMAL"` to reduce triage latency, and updated `GeminiRequestTest` accordingly. Verified via the JVM test suite (real latency benchmarking tracked for live-key QA).
+
+---
+

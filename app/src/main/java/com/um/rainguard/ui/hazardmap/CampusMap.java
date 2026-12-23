@@ -46,10 +46,23 @@ public final class CampusMap {
 
     public static final List<Site> SITES = Collections.unmodifiableList(Arrays.asList(
             new Site("Faculty of Engineering, Block A", "Faculty buildings", "Engineering", 77, 60, 3.1187, 101.6556),
-            new Site("KK8 walkway to bus stop", "KK8", "KK8", 18, 26, 3.1285, 101.6497),
-            new Site("Main Library back entrance", "Central campus", "Library", 46, 46, 3.1197, 101.6538),
+            new Site("KK8 walkway to bus stop", "KK8", "KK8", 18, 26, 3.1298, 101.6499),
+            new Site("Main Library back entrance", "Central campus", "Library", 46, 46, 3.1201, 101.6540),
             new Site("Rimba Ilmu car park", "Central campus", "Rimba Ilmu", 72, 16, 3.1306, 101.6576),
-            new Site("Dewan Tunku Canselor side drain", "Central campus", "DTC", 24, 68, 3.1214, 101.6548)));
+            new Site("Dewan Tunku Canselor side drain", "Central campus", "DTC", 24, 68, 3.1214, 101.6564)));
+
+    /** Everything in the report form: the common spots above, then every building. */
+    public static List<Site> places() {
+        List<Site> all = new ArrayList<>(SITES);
+        all.addAll(CampusPlaces.ALL);
+        return all;
+    }
+
+    private static Site placeNamed(String name) {
+        for (Site site : SITES) if (site.name.equalsIgnoreCase(name)) return site;
+        for (Site site : CampusPlaces.ALL) if (site.name.equalsIgnoreCase(name)) return site;
+        return null;
+    }
 
     public static Site nearest(float x, float y) {
         Site best = SITES.get(0);
@@ -65,9 +78,13 @@ public final class CampusMap {
     }
 
     public static Site nearest(double lat, double lng) {
-        Site best = SITES.get(0);
+        return nearest(SITES, lat, lng);
+    }
+
+    private static Site nearest(List<Site> sites, double lat, double lng) {
+        Site best = sites.get(0);
         double distance = Double.POSITIVE_INFINITY;
-        for (Site site : SITES) {
+        for (Site site : sites) {
             double d = Math.hypot(site.lat - lat, site.lng - lng);
             if (d < distance) {
                 best = site;
@@ -89,12 +106,12 @@ public final class CampusMap {
     }
 
     public static String zoneFor(double lat, double lng) {
-        Site site = nearest(lat, lng);
+        Site site = nearest(places(), lat, lng);
         return distanceMeters(lat, lng, site.lat, site.lng) <= 300.0 ? site.zone : "Central campus";
     }
 
     public static String fallbackLabel(double lat, double lng) {
-        Site site = nearest(lat, lng);
+        Site site = nearest(places(), lat, lng);
         if (distanceMeters(lat, lng, site.lat, site.lng) <= 150.0) {
             return "Near " + site.label;
         }
@@ -115,11 +132,8 @@ public final class CampusMap {
                 && (h.latitude != 0.0 || h.longitude != 0.0)) {
             return new double[]{h.latitude, h.longitude};
         }
-        for (Site site : SITES) {
-            if (site.name.equalsIgnoreCase(h.locationName)) {
-                return new double[]{site.lat, site.lng};
-            }
-        }
+        Site known = placeNamed(h.locationName);
+        if (known != null) return new double[]{known.lat, known.lng};
         if (valid(h.pinX, h.pinY)) {
             double lat = BOUNDS_NORTH - (h.pinY / 100.0) * (BOUNDS_NORTH - BOUNDS_SOUTH);
             double lng = BOUNDS_WEST + (h.pinX / 100.0) * (BOUNDS_EAST - BOUNDS_WEST);
@@ -137,8 +151,7 @@ public final class CampusMap {
         if (valid(h.pinX, h.pinY)) {
             return new Site(h.locationName, h.zone, "", h.pinX, h.pinY);
         }
-        for (Site site : SITES) if (site.name.equalsIgnoreCase(h.locationName)) return site;
-        return null;
+        return placeNamed(h.locationName);
     }
 
     public enum Window {

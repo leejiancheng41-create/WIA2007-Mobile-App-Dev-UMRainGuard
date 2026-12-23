@@ -179,6 +179,7 @@ public class CampusFlowTest {
     @Test public void tooShortDescriptionIsBlocked() throws Exception {
         try (ActivityScenario<ReportSubmissionActivity> scene = ActivityScenario.launch(open(ReportSubmissionActivity.class))) {
             scene.onActivity(a -> {
+                ((Spinner)a.findViewById(R.id.place_spinner)).setSelection(1);
                 EditText description = a.findViewById(R.id.description_input);
                 description.setText("123456789");
                 a.findViewById(R.id.btn_submit_report).performClick();
@@ -268,6 +269,7 @@ public class CampusFlowTest {
 
     @Test public void duplicateWarningChangesWithCategory() {
         try (ActivityScenario<ReportSubmissionActivity> scene = ActivityScenario.launch(open(ReportSubmissionActivity.class))) {
+            scene.onActivity(a -> ((Spinner)a.findViewById(R.id.place_spinner)).setSelection(1));
             await(scene,a -> a.findViewById(R.id.active_report_box).getVisibility() == View.VISIBLE);
             scene.onActivity(a -> {
                 assertTrue(((TextView)a.findViewById(R.id.active_report_subtitle)).getText().toString().contains("Engineering"));

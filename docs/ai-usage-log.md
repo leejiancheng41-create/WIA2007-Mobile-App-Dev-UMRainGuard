@@ -316,12 +316,48 @@ Entries are recorded chronologically. Each entry details **(a)** the AI tool use
 
 ---
 
+### AI-2026-12-22-13 — Firebase Auth, Google Sign-In, and password-hashing references on `feature/login`
+* **Date:** 2026-12-22 | **Author:** `leejiancheng41-create` | **Commit:** `feat(auth): add persistent registration, email sign-in, and Google Sign-In`
+* **Tool:** Google Antigravity IDE assistant (`Gemini 2.5 Pro`)
+* **Specific Prompt(s):**
+  1. *"Summarize how to combine Firebase Email/Password and Google Sign-In with a local fallback store in Android Java, and provide a salted PBKDF2/SHA-256 hashing reference for local fallback credentials."*
+* **How Output Was Utilized, Tested & Modified:** Used the credential-hashing reference and Google Sign-In dependency setup as building blocks. Manually designed and implemented the dual-provider auth flow, Campus/Admin registration rules, admin access-code validation (`UM-ADMIN-2026`), open email-domain policy, Settings wiring, and auth unit tests. Verified via `lintDebug`, `testDebugUnitTest` (74/74), and APK builds (pre-existing `ExtraQA` mismatch noted separately).
+
+---
+
+### AI-2026-12-22-14 — Review `origin/main` merge diffs into `feature/login`
+* **Date:** 2026-12-22 | **Author:** `leejiancheng41-create` | **Commit:** `chore(auth): merge origin/main into feature/login`
+* **Tool:** Google Antigravity IDE assistant (`Gemini 2.5 Pro`)
+* **Specific Prompt(s):**
+  1. *"Explain the differences in `MainActivity.java` and `BaseActivity.java` between `origin/main` (`cc03a0e`) and `feature/login` (`5e8e232`) so I can resolve conflicts while keeping the latest `main` navigation behaviour."*
+* **How Output Was Utilized, Tested & Modified:** Used the diff explanation to manually reconcile `MainActivity`, `BaseActivity`, and `README.md` under our "prefer latest `main`" policy. Verified via conflict scan, `lintDebug`, `testDebugUnitTest` (92/92), APK builds, and extended-QA compilation.
+
+---
+
 ### AI-2026-12-22-15 — Refine rolling report-age filter and boundary test cases
 * **Date:** 2026-12-22 | **Author:** `ZIXIANG2025` | **Commit:** `Filter campus hazards by report age and record map and QA regression evidence`
 * **Tool:** OpenAI Codex desktop, `GPT-6` (desktop app)
 * **Specific Prompt(s):**
   1. *"Suggest boundary test cases (exact cutoff, screen rotation, resume refresh) for a rolling time-window filter (`CampusMap.Window`) on public campus hazards."*
 * **How Output Was Utilized, Tested & Modified:** Implemented `CampusMap.Window`, the `filter(..., Window, now)` overload, recency spinner UI, and `onResume()` refresh manually, then used the suggested boundary cases to verify screen recreation and cutoff accuracy without exposing photos or free text. Results logged in `qa-devops-deliverables/all-modules/logs/map-recency.csv` and `evidence.md`.
+
+---
+
+### AI-2026-12-23-01 — Refine coordinate-handoff fix and KK8 regression assertion
+* **Date:** 2026-12-23 | **Author:** `ZIXIANG2025` | **Commit:** `Preserve campus map coordinates when reporting at an existing hazard`
+* **Tool:** OpenAI Codex desktop, `GPT-6` (desktop app)
+* **Specific Prompt(s):**
+  1. *"We found a coordinate mismatch when tapping 'Report here' on an existing marker (e.g., KK8). Review how `PublicHazards` passes marker coordinates to the submission form and suggest a regression assertion."*
+* **How Output Was Utilized, Tested & Modified:** Enforced rendered marker coordinates as the single source of truth in `PublicHazards` and updated named-site/selected-coordinate handoff logic. Added the KK8 regression assertion to `CampusFlowTest`. Verified via 92 JVM tests, 37 emulator tests, and manual KK8 verification (coordinates matched before and after approval under one marker) prior to merging PR #35.
+
+---
+
+### AI-2026-12-23-02 — Check Room test-executor syntax for observer-teardown race condition
+* **Date:** 2026-12-23 | **Author:** `ZIXIANG2025` | **Commit:** `Stabilize verification and reporting tests before Room teardown`
+* **Tool:** OpenAI Codex desktop, `GPT-6` (desktop app)
+* **Specific Prompt(s):**
+  1. *"We diagnosed flaky Room teardown failures caused by active `LiveData` observers and async test writes. Suggest the cleanest way to inject a direct test executor without changing our production `ExecutorService`."*
+* **How Output Was Utilized, Tested & Modified:** Used the dependency-injection suggestion to add a package-private test-executor hook while keeping the production background executor untouched. Manually implemented `detachReportObserver()`, removed arbitrary `Thread.sleep` calls, and fixed UI-thread vote handling in tests. Verified via 92 JVM tests, 10 consecutive passes of both test classes, and the full 37-test emulator suite before merging PR #36.
 
 ---
 

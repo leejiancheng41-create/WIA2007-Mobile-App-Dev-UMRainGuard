@@ -13,6 +13,8 @@ import android.util.Log;
 import androidx.annotation.WorkerThread;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
+import androidx.lifecycle.Observer;
+import androidx.annotation.VisibleForTesting;
 import androidx.lifecycle.Transformations;
 
 import com.um.rainguard.alerts.HazardAlerts;
@@ -21,6 +23,8 @@ import com.um.rainguard.aitriage.AiTriagePrivacy;
 import com.um.rainguard.aitriage.AiTriageService;
 import com.um.rainguard.aitriage.DemoAiTriageClient;
 import com.um.rainguard.aitriage.GeminiAiTriageClient;
+import com.um.rainguard.auth.AuthAccount;
+import com.um.rainguard.auth.PrefsAccountStore;
 import com.um.rainguard.BuildConfig;
 import com.um.rainguard.data.model.AiStatus;
 import com.um.rainguard.data.model.AiTriage;
@@ -46,6 +50,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.concurrent.Executor;
 import java.util.Locale;
 import java.util.UUID;
 
@@ -73,6 +78,9 @@ public class ReportRepository {
     private static volatile ReportRepository instance;
 
     private final RainGuardDatabase database;
+    private final Executor writeExecutor;
+    private final LiveData<List<Report>> reportSource;
+    private final Observer<List<Report>> reportObserver;
     private final Context appContext;
     private volatile AiTriageService aiTriageService;
     private final MutableLiveData<List<Report>> reportsLive = new MutableLiveData<>(Collections.emptyList());
@@ -85,22 +93,36 @@ public class ReportRepository {
                         ? new GeminiAiTriageClient(appContext, BuildConfig.GEMINI_API_KEY)
                         : new DemoAiTriageClient(appContext));
         // First launch: five demo reports, three demo users, their audit trail and AI rows.
-        RainGuardDatabase.databaseExecutor.execute(() -> {
+        writeExecutor.execute(() -> {
             DemoData.seedIfEmpty(database);
             finishInterruptedReports();
         });
     }
 
     public ReportRepository(Context context, RainGuardDatabase db) {
+        this(context, db, RainGuardDatabase.databaseExecutor);
+    }
+
+    @VisibleForTesting
+    public ReportRepository(Context context, RainGuardDatabase db, Executor writeExecutor) {
+        this.writeExecutor = writeExecutor;
         this.appContext = context.getApplicationContext();
         this.database = db;
         this.aiTriageService = new AiTriageService(new DemoAiTriageClient(this.appContext));
 
         // Keeps the synchronous snapshot warm and fans every table change out to the screens.
-        database.reportDao().observeAll().observeForever(list -> {
+        reportSource = database.reportDao().observeAll();
+        reportObserver = list -> {
             cachedReports = list == null ? Collections.emptyList() : new ArrayList<>(list);
             reportsLive.setValue(cachedReports);
-        });
+        };
+        reportSource.observeForever(reportObserver);
+    }
+
+    /** Call on the main thread before closing a test-owned database. */
+    @VisibleForTesting
+    public void detachReportObserver() {
+        reportSource.removeObserver(reportObserver);
     }
 
     public static ReportRepository getInstance(Context context) {
@@ -133,19 +155,44 @@ public class ReportRepository {
         return UUID.nameUUIDFromBytes(("rainguard:" + normalised).getBytes(StandardCharsets.UTF_8)).toString();
     }
 
-    /** Insert the signed-in account if absent; existing users' roles are never changed at login. */
+    /** Insert the signed-in account if absent, or sync profile fields from the auth store. */
     public void ensureUser(String email, String role) {
         if (email == null) return;
         String normalised = AuthPolicy.normalise(email);
         String userId = userIdForEmail(normalised);
-        UserRole userRole = AuthPolicy.roleForNewUser(role, normalised);
+        UserRole fallbackRole = AuthPolicy.roleForNewUser(role, normalised);
 
-        RainGuardDatabase.databaseExecutor.execute(() -> {
+        writeExecutor.execute(() -> {
+            AuthAccount account = PrefsAccountStore.getInstance(appContext).findByEmail(normalised);
             User existing = database.userDao().getById(userId);
             if (existing == null) {
-                User user = User.create(normalised, displayNameFor(normalised), userRole);
+                UserRole userRole = account != null ? account.userRole : fallbackRole;
+                String displayName = (account != null && !account.displayName.isEmpty())
+                        ? account.displayName
+                        : displayNameFor(normalised);
+                User user = User.create(normalised, displayName, userRole);
                 user.userId = userId;
+                if (account != null && account.matricNo != null) {
+                    user.matricNo = account.matricNo;
+                }
                 database.userDao().upsert(user);
+            } else if (account != null) {
+                boolean changed = false;
+                if (!account.displayName.isEmpty() && !account.displayName.equals(existing.displayName)) {
+                    existing.displayName = account.displayName;
+                    changed = true;
+                }
+                if (existing.role != account.userRole) {
+                    existing.role = account.userRole;
+                    changed = true;
+                }
+                if (account.matricNo != null && !account.matricNo.equals(existing.matricNo)) {
+                    existing.matricNo = account.matricNo;
+                    changed = true;
+                }
+                if (changed) {
+                    database.userDao().upsert(existing);
+                }
             }
         });
     }
@@ -532,7 +579,7 @@ public class ReportRepository {
         report.createdAt = now;
         report.updatedAt = now;
 
-        RainGuardDatabase.databaseExecutor.execute(() -> {
+        writeExecutor.execute(() -> {
             database.runInTransaction(() -> database.reportDao().upsert(report));
             triageAndQueue(report);
         });
@@ -577,7 +624,7 @@ public class ReportRepository {
             return;
         }
 
-        RainGuardDatabase.databaseExecutor.execute(() -> {
+        writeExecutor.execute(() -> {
             String[] failure = {null};
             long now = System.currentTimeMillis();
             database.runInTransaction(() -> {
@@ -755,7 +802,7 @@ public class ReportRepository {
 
     /** Every write runs off the UI thread, and every multi-table write runs in one transaction. */
     private void write(Runnable body) {
-        RainGuardDatabase.databaseExecutor.execute(() -> database.runInTransaction(body));
+        writeExecutor.execute(() -> database.runInTransaction(body));
     }
 
     private VerificationLog log(String reportId, String actorId, ReviewAction action,

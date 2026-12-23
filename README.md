@@ -2,7 +2,7 @@
 
 A campus drainage and flood-reporting app for Universiti Malaya. Students, staff and lecturers report
 blocked drains and flooded spots; admins verify the reports, dispatch a maintenance team and publish
-alerts; verified hazards appear on the campus map. Java 11 + XML views, one Room database, no Compose.
+alerts; verified hazards appear on the campus map. Java 11 + XML views, one Room database, no Compose.  
 
 ## Quick start
 

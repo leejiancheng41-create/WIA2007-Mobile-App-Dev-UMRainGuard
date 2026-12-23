@@ -17,7 +17,7 @@ Student phone: Room  <-->  CloudSync  <-->  Firebase  <-->  CloudSync  <-->  Roo
 | Shared | Stays on the phone |
 |---|---|
 | Reports, AI triage results, report history, alerts | The users table (email, name, matric number) |
-| | Photos: another phone will not show them |
+| Report and completion photos, made smaller, under `rainguardPhotos` | |
 | | The sample reports and alerts from `DemoData` |
 
 ## Set it up
@@ -62,6 +62,7 @@ If nothing happens, open Logcat in Android Studio and search for `RainGuardCloud
 | `Cloud is off` | `cloud.properties` is missing or still has the example values |
 | `Cloud sign-in answered 400` | Anonymous sign-in is not enabled, or the API key is wrong |
 | `Cloud database answered 401` | The rules were not published |
+| `Photo sync failed` with 401 | The rules are old. Publish `docs/cloud/database.rules.json` again |
 | `Cloud database answered 404` | The database URL is wrong |
 
 ## When two phones change the same report
@@ -81,6 +82,8 @@ are added together.
   password sign-in.
 * Anyone with the app and its settings can read all shared reports, including the reporter's
   internal id and the description. Use test data only, not real students' reports.
-* Photos are not uploaded.
+* Shared photos are reduced to 1024 pixels. Any signed-in phone can read them, so do not photograph
+  people or number plates.
+* A photo that was already shared is not replaced. A second completion photo stays on the admin's phone.
 * Alerts reach other phones only while the app is open. There is no push service.
 * It has not been tested with 100 users.

@@ -4,8 +4,10 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.Map;
+import java.util.Set;
 
 /** JSON in the shape table / row id / field. Unknown tables, ids and fields are ignored. */
 final class CloudJson {
@@ -76,6 +78,15 @@ final class CloudJson {
             out.put((String) field.getKey(), field.getValue());
         }
         return out;
+    }
+
+    /** The names in a JSON object. Firebase answers "null" when there are none. */
+    static Set<String> keys(String json) throws JSONException {
+        Set<String> keys = new HashSet<>();
+        if (json == null || json.trim().isEmpty() || "null".equals(json.trim())) return keys;
+        Iterator<String> names = new JSONObject(json).keys();
+        while (names.hasNext()) keys.add(names.next());
+        return keys;
     }
 
     /** Row ids become part of a cloud path, so only plain ids are allowed. */

@@ -123,7 +123,7 @@ final class RoomStore implements CloudSyncEngine.LocalStore {
         return alert.relatedReportId != null && DEMO_IDS.contains(alert.relatedReportId);
     }
 
-    private static boolean isShared(String id) {
+    static boolean isShared(String id) {
         return CloudJson.isSafeId(id) && !DEMO_IDS.contains(id);
     }
 

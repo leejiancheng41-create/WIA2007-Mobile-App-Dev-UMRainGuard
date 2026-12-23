@@ -83,8 +83,7 @@ public final class GeminiAiTriageClient implements AiTriageClient {
 
             int status = connection.getResponseCode();
             if (status < 200 || status >= 300) {
-                throw new AiTriageUnavailableException(
-                        "Gemini request failed; manual review required.");
+                throw new AiTriageUnavailableException(reason(status));
             }
 
             String responseText = readStream(connection.getInputStream());
@@ -94,10 +93,21 @@ public final class GeminiAiTriageClient implements AiTriageClient {
                     "AI analysis timed out; manual review required.");
         } catch (IOException exception) {
             throw new AiTriageUnavailableException(
-                    "Gemini is unavailable; manual review required.");
+                    "Could not reach Gemini from this phone; manual review required.");
         } finally {
             if (connection != null) connection.disconnect();
         }
+    }
+
+    /** Says why Gemini refused, so the team can fix it. The answer itself is not kept. */
+    static String reason(int status) {
+        String why;
+        if (status == 429) why = "the free limit was reached";
+        else if (status == 400 || status == 401 || status == 403) why = "the key or request was refused";
+        else if (status == 404) why = "the model was not found";
+        else if (status >= 500) why = "the service is busy";
+        else why = "unexpected answer";
+        return "Gemini error " + status + ": " + why + "; manual review required.";
     }
 
     private JSONObject createPromptPayload(TriageInput input) throws JSONException {

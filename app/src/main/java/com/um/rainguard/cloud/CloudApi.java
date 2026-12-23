@@ -12,12 +12,13 @@ import java.net.URL;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * Talks to Firebase Realtime Database over HTTPS, so no extra library is needed. Each phone signs
  * in to Firebase anonymously; that is separate from the demo login on the first screen.
  */
-final class CloudApi implements CloudSyncEngine.RemoteStore {
+final class CloudApi implements CloudSyncEngine.RemoteStore, PhotoSync.Cloud {
 
     interface TokenStore {
         String loadRefreshToken();
@@ -29,6 +30,7 @@ final class CloudApi implements CloudSyncEngine.RemoteStore {
     private static final int READ_TIMEOUT_MS = 15_000;
 
     private final String rootUrl;
+    private final String photosUrl;
     private final String apiKey;
     private final String signUpUrl;
     private final String refreshUrl;
@@ -45,6 +47,7 @@ final class CloudApi implements CloudSyncEngine.RemoteStore {
 
     CloudApi(String databaseUrl, String apiKey, TokenStore tokens, String signUpUrl, String refreshUrl) {
         this.rootUrl = databaseUrl + "/rainguard.json";
+        this.photosUrl = databaseUrl + "/rainguardPhotos";
         this.apiKey = apiKey;
         this.tokens = tokens;
         this.signUpUrl = signUpUrl;
@@ -54,7 +57,7 @@ final class CloudApi implements CloudSyncEngine.RemoteStore {
     @Override
     public Map<CloudTable, Map<String, Map<String, Object>>> fetch() throws IOException {
         try {
-            return CloudJson.read(database(null));
+            return CloudJson.read(database(rootUrl, null, null));
         } catch (JSONException broken) {
             throw new IOException("Unreadable cloud answer", broken);
         }
@@ -63,19 +66,44 @@ final class CloudApi implements CloudSyncEngine.RemoteStore {
     @Override
     public void update(Map<String, Object> changes) throws IOException {
         try {
-            database(CloudJson.changes(changes));
+            database(rootUrl, "PATCH", CloudJson.changes(changes));
         } catch (JSONException broken) {
             throw new IOException("Could not write changes as JSON", broken);
         }
     }
 
-    /** GET when body is null, otherwise a PATCH. Signs in again once if the token was refused. */
-    private String database(String patchBody) throws IOException {
+    @Override
+    public Set<String> photoKeys() throws IOException {
+        try {
+            // "shallow" returns the names only, not the photos.
+            return CloudJson.keys(database(photosUrl + ".json?shallow=true", null, null));
+        } catch (JSONException broken) {
+            throw new IOException("Unreadable photo list", broken);
+        }
+    }
+
+    @Override
+    public String downloadPhoto(String key) throws IOException {
+        try {
+            return new JSONObject("{\"photo\":" + database(photosUrl + "/" + key + ".json", null, null) + "}")
+                    .optString("photo", "");
+        } catch (JSONException broken) {
+            throw new IOException("Unreadable photo", broken);
+        }
+    }
+
+    @Override
+    public void uploadPhoto(String key, String encoded) throws IOException {
+        database(photosUrl + "/" + key + ".json", "PUT", "\"" + encoded + "\"");
+    }
+
+    /** GET when body is null, otherwise a PATCH or PUT. Signs in again once if the token was refused. */
+    private String database(String address, String method, String body) throws IOException {
         for (int attempt = 0; ; attempt++) {
-            String url = rootUrl + "?auth=" + encode(token());
-            Response response = patchBody == null
-                    ? call(url, null, null, false)
-                    : call(url + "&print=silent", patchBody, "application/json; charset=utf-8", true);
+            String url = address + (address.contains("?") ? "&" : "?") + "auth=" + encode(token());
+            Response response = body == null
+                    ? call(url, null, null, null)
+                    : call(url + "&print=silent", body, "application/json; charset=utf-8", method);
             if (response.isOk()) return response.body;
             // Firebase uses 401 both for an old token and for a security rule that said no.
             if (response.code == 401 && attempt == 0) {
@@ -83,7 +111,7 @@ final class CloudApi implements CloudSyncEngine.RemoteStore {
                 continue;
             }
             String message = "Cloud database answered " + response.code + ": " + response.shortBody();
-            if (patchBody != null && (response.code == 400 || response.code == 401)) {
+            if (body != null && (response.code == 400 || response.code == 401)) {
                 throw new CloudSyncEngine.RejectedException(message);
             }
             throw new IOException(message);
@@ -97,7 +125,7 @@ final class CloudApi implements CloudSyncEngine.RemoteStore {
             if (saved != null && !saved.isEmpty()) {
                 Response response = call(refreshUrl + "?key=" + encode(apiKey),
                         "grant_type=refresh_token&refresh_token=" + encode(saved),
-                        "application/x-www-form-urlencoded", false);
+                        "application/x-www-form-urlencoded", "POST");
                 if (response.isOk()) {
                     JSONObject json = new JSONObject(response.body);
                     return remember(json.getString("id_token"), json.getString("refresh_token"),
@@ -109,7 +137,7 @@ final class CloudApi implements CloudSyncEngine.RemoteStore {
                 // 400: this phone's cloud account was deleted. Make a new one below.
             }
             Response response = call(signUpUrl + "?key=" + encode(apiKey),
-                    "{\"returnSecureToken\":true}", "application/json; charset=utf-8", false);
+                    "{\"returnSecureToken\":true}", "application/json; charset=utf-8", "POST");
             if (!response.isOk()) {
                 throw new IOException("Cloud sign-in answered " + response.code + ": " + response.shortBody());
             }
@@ -153,7 +181,7 @@ final class CloudApi implements CloudSyncEngine.RemoteStore {
         }
     }
 
-    private static Response call(String url, String body, String contentType, boolean patch)
+    private static Response call(String url, String body, String contentType, String method)
             throws IOException {
         HttpURLConnection connection = (HttpURLConnection) new URL(url).openConnection();
         try {
@@ -162,7 +190,8 @@ final class CloudApi implements CloudSyncEngine.RemoteStore {
             connection.setUseCaches(false);
             if (body != null) {
                 byte[] bytes = body.getBytes(StandardCharsets.UTF_8);
-                connection.setRequestMethod("POST");
+                boolean patch = "PATCH".equals(method); // Android cannot send PATCH by itself
+                connection.setRequestMethod(patch ? "POST" : method);
                 if (patch) connection.setRequestProperty("X-HTTP-Method-Override", "PATCH");
                 connection.setRequestProperty("Content-Type", contentType);
                 connection.setDoOutput(true);

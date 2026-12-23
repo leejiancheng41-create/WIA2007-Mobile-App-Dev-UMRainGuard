@@ -105,7 +105,7 @@ public class DeviceQA extends FlowSupport {
     public void duplicate() {
         login(owner);
         go(ReportSubmissionActivity.class, owner);
-        select(R.id.place_spinner, 2);
+        select(R.id.place_spinner, 3);
         select(R.id.category_spinner, 3);
         input(R.id.description_input, "   ");
         hit(R.id.btn_submit_report);
@@ -118,7 +118,7 @@ public class DeviceQA extends FlowSupport {
         String first = txt(R.id.row_report_id);
         assertEquals(6, db.reportDao().count());
         go(ReportSubmissionActivity.class, owner);
-        select(R.id.place_spinner, 2);
+        select(R.id.place_spinner, 3);
         select(R.id.category_spinner, 3);
         input(R.id.description_input, "0123456789");
         hit(R.id.btn_submit_report);

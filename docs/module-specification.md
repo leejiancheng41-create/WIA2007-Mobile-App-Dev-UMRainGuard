@@ -274,7 +274,7 @@ Notifications page and panel, Notification & zone preferences, Risk Overview, Pr
 | `createAlert` | title, message, level, affectedAreas, precautions, expiresAt (optional) | `Result<alertId>` | Admin only. Title and message required. Empty affectedAreas means whole campus |
 | `deactivateAlert` | alertId | Alert is hidden from users | Admin only |
 | `getPreferences` | userId | the user's three toggles and subscribed zones | Stored on the `User` row |
-| `savePreferences` | userId, notifyHeavyRain, notifyFlashFlood, weeklySummary, zones | updated `User` | Zones must come from the campus zone list (KK1 to KK12, Faculty buildings, Central campus) |
+| `savePreferences` | userId, notifyHeavyRain, notifyFlashFlood, weeklySummary, zones | updated `User` | Zones must come from the campus zone list (KK1 to KK13, Faculty buildings, Central campus) |
 | `getRiskOverview` | none | rainfall outlook and hotspot recurrence for the Risk Overview screen | Sample data for now; MetMalaysia feed is a later step |
 
 ### Alert levels

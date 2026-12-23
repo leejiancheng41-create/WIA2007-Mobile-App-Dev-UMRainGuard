@@ -388,3 +388,12 @@ Entries are recorded chronologically. Each entry details **(a)** the AI tool use
 
 ---
 
+### AI-2026-12-23-06 — Structure OpenStreetMap UM building coordinates into campus zones
+* **Date:** 2026-12-23 | **Author:** Xuan Pei (`xuanpeichu-2025`) | **Commit:** `Add UM faculties, colleges and buildings to the report locations`
+* **Tool:** Google Antigravity IDE assistant (`Claude Opus`)
+* **Specific Prompt(s):**
+  1. *"Help format this OpenStreetMap list of Universiti Malaya faculties, residential colleges, and buildings into Java `CampusPlace` constants and suggest validation tests for duplicate names and zone bounds."*
+* **How Output Was Utilized, Tested & Modified:** Used the formatted constant entries after manually verifying each UM building's name and assigned campus zone, then integrated the expanded list into map lookups and location pickers. Added uniqueness, zone, bounds, and marker tests. Verified via `CampusPlacesTest`, `CampusMapTest`, and test APK compilation.
+
+---
+

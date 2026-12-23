@@ -120,7 +120,8 @@ public class ReportSubmissionActivity extends BaseActivity {
         if (binding == null) return;
 
         List<String> places = new ArrayList<>();
-        for (CampusMap.Site site : CampusMap.SITES) places.add(site.name);
+        places.add(getString(R.string.choose_location));
+        for (CampusMap.Site site : CampusMap.places()) places.add(site.name);
         String selected = getIntent().getStringExtra("place");
         if (selected != null && !places.contains(selected)) places.add(selected);
         setupSpinner(binding.placeSpinner, places.toArray(new String[0]));
@@ -220,6 +221,12 @@ public class ReportSubmissionActivity extends BaseActivity {
             return;
         }
 
+        if (binding.placeSpinner.getSelectedItemPosition() == 0) {
+            showToast("Choose a location first.");
+            binding.placeSpinner.performClick();
+            return;
+        }
+
         String details = binding.descriptionInput.getText().toString().trim();
         if (details.length() < 10) {
             binding.descriptionInput.setError("Describe the issue using at least 10 characters.");
@@ -241,7 +248,7 @@ public class ReportSubmissionActivity extends BaseActivity {
         double lat = 0.0;
         double lon = 0.0;
 
-        for (CampusMap.Site site : CampusMap.SITES) {
+        for (CampusMap.Site site : CampusMap.places()) {
             if (site.name.equals(place)) {
                 x = site.x;
                 y = site.y;

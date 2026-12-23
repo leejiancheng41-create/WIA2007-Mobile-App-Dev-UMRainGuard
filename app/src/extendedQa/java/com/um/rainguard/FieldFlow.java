@@ -33,7 +33,7 @@ public class FieldFlow extends FlowSupport {
     public void journey() throws Exception {
         login(owner);
         go(ReportSubmissionActivity.class, owner);
-        select(R.id.place_spinner, 2);
+        select(R.id.place_spinner, 3);
         select(R.id.category_spinner, 3);
         input(R.id.description_input, "123456789");
         hit(R.id.btn_submit_report);

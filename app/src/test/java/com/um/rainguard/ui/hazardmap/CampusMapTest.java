@@ -107,8 +107,8 @@ public class CampusMapTest {
         h.longitude = 0.0;
         double[] byName = CampusMap.latLng(h);
         assertNotNull(byName);
-        assertEquals(3.1285, byName[0], 0.0001);
-        assertEquals(101.6497, byName[1], 0.0001);
+        assertEquals(3.1298, byName[0], 0.0001);
+        assertEquals(101.6499, byName[1], 0.0001);
 
         h.locationName = "Custom place";
         h.pinX = 50f;

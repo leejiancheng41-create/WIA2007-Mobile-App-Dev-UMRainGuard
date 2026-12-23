@@ -6,4 +6,5 @@
     <string name="map_plus" translatable="false">+</string>
     <string name="map_minus" translatable="false">−</string>
     <string name="place_not_listed">Place not listed? Choose it on the map</string>
+    <string name="choose_location">Choose a location</string>
 </resources>

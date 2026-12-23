@@ -20,7 +20,7 @@ public class MoreQA extends FlowSupport {
     public void cancelAndSubmit() {
         login(owner);
         go(ReportSubmissionActivity.class, owner);
-        select(R.id.place_spinner, 2);
+        select(R.id.place_spinner, 3);
         select(R.id.category_spinner, 3);
         input(R.id.description_input, marker);
         hit(R.id.btn_choose_photo);
